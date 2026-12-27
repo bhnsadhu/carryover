@@ -42,6 +42,16 @@ function Problem({ children }: { children: string | null }) {
   );
 }
 
+/** The way out of a browser inside another app. The address is on the page too, in case copying is blocked. */
+export function CopyAddress({ address }: { address: string }) {
+  const [isCopied, setCopied] = useState(false);
+  return (
+    <button type="button" className="btn btn-primary" onClick={() => void navigator.clipboard?.writeText(address).then(() => setCopied(true), () => {})}>
+      {isCopied ? "Copied" : "Copy the address"}
+    </button>
+  );
+}
+
 interface ActionButtonProps {
   action: Action;
   source?: string;
@@ -127,7 +137,7 @@ export function SourceSettings({ source, email }: { source: SourceView; email: s
               Skips an event when {email} is on its guest list.
             </p>
           </div>
-          {/* Browsers leave unticked boxes out of a form, so a plain field says the setting was there. */}
+          {/* Browsers leave unchecked boxes out of a form, so a plain field says the setting was there. */}
           <input type="hidden" name="duplicates" value={source.skipDuplicates ? "copy" : "skip"} />
           <button id={id} className="switch" role="switch" aria-checked={source.skipDuplicates} aria-describedby={`${id}-note`} disabled={isPending}>
             <span className="sr-only">{source.skipDuplicates ? "On" : "Off"}</span>

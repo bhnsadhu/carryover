@@ -98,6 +98,18 @@
   max-width: 80ch;
 }
 
+.app .copy-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.app .copy-address span {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
 .app .more summary {
   font-weight: 600;
   cursor: pointer;

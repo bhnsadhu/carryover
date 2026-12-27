@@ -23,7 +23,11 @@ export async function signIn(ctx: Context, { tokens, profile }: { tokens: Tokens
   if (!tokens.refreshToken && (!existing?.refresh || existing.state !== "ok")) return null;
   if (!existing) {
     const [{ count }] = (await db.query<{ count: number }>("select count(*)::int as count from users")) as [{ count: number }];
-    if (count >= config.maxAccounts) throw new UserError("full", "Carryover runs on free hosting and has no room for new accounts right now.");
+    if (count >= config.maxAccounts) {
+      // Nothing gets stored, so the access Google just gave goes straight back.
+      await quietly("hand back unused access", () => ctx.google.revoke(tokens.refreshToken ?? tokens.accessToken));
+      throw new UserError("full", "Carryover runs on free hosting and has no room for new accounts right now.");
+    }
   }
 
   const id = existing?.id ?? crypto.randomUUID();
@@ -186,27 +190,35 @@ async function wake({ db, now }: Context, sourceId: string): Promise<void> {
   await db.query("update sources set changes = changes + 1, next_check_at = $2 where id = $1", [sourceId, new Date(now())]);
 }
 
-export async function disconnect(ctx: Context, user: User, source: Source, { deleteCalendar }: { deleteCalendar: boolean }): Promise<void> {
+/** Answers false when Google wouldn't delete the calendar, so the person can be told instead of finding out. */
+export async function disconnect(ctx: Context, user: User, source: Source, { deleteCalendar }: { deleteCalendar: boolean }): Promise<boolean> {
   // Remove the row first. If a provider call below fails, syncing has still stopped.
   await ctx.db.query("delete from sources where id = $1", [source.id]);
   if (source.kind === "microsoft" && source.subscriptionId && ctx.microsoft) {
     await quietly("end change notifications", async () => ctx.microsoft!.unsubscribe(await microsoftToken(ctx, source), source.subscriptionId!));
   }
-  if (deleteCalendar && source.calendarId) {
-    await quietly("delete the Google calendar", async () => ctx.google.calendars(await googleToken(ctx, user)).delete(source.calendarId!));
-  }
+  if (!deleteCalendar || !source.calendarId) return true;
+  return quietly("delete the Google calendar", async () => ctx.google.calendars(await googleToken(ctx, user)).delete(source.calendarId!));
 }
 
-export async function deleteAccount(ctx: Context, user: User, options: { deleteCalendars: boolean }): Promise<void> {
-  for (const source of await listSources(ctx, user.id)) await disconnect(ctx, user, source, { deleteCalendar: options.deleteCalendars });
+/** The account goes whatever happens. Answers false when a calendar had to stay behind on Google. */
+export async function deleteAccount(ctx: Context, user: User, options: { deleteCalendars: boolean }): Promise<boolean> {
+  let isAllGone = true;
+  for (const source of await listSources(ctx, user.id)) {
+    isAllGone = (await disconnect(ctx, user, source, { deleteCalendar: options.deleteCalendars })) && isAllGone;
+  }
   if (user.refreshToken) await quietly("revoke Google access", () => ctx.google.revoke(ctx.vault.open(user.refreshToken!, `google:${user.id}`)));
   await ctx.db.query("delete from users where id = $1", [user.id]);
+  return isAllGone;
 }
 
-async function quietly(task: string, run: () => Promise<unknown>): Promise<void> {
+/** For steps that must not stop what comes after them. Answers whether it worked. */
+async function quietly(task: string, run: () => Promise<unknown>): Promise<boolean> {
   try {
     await run();
+    return true;
   } catch (error) {
     console.error(`Could not ${task}:`, error instanceof Error ? error.message : error);
+    return false;
   }
 }

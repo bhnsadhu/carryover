@@ -299,7 +299,7 @@ export class StandIns {
     const allow = redirect({ code: this.issueCode(provider, request) });
     const choices =
       provider === "google"
-        ? [["Allow", allow], ["Allow, but leave the calendar box unticked", redirect({ code: this.issueCode("google", request, GMAIL, "openid email") })], ["Cancel", redirect({ error: "access_denied" })]]
+        ? [["Allow", allow], ["Allow, but leave the calendar box unchecked", redirect({ code: this.issueCode("google", request, GMAIL, "openid email") })], ["Cancel", redirect({ error: "access_denied" })]]
         : [["Accept", allow], ["My organization needs to approve this app", redirect({ error: "access_denied", error_description: "AADSTS90094: The grant requires admin permission." })], ["Cancel", redirect({ error: "access_denied", error_subcode: "cancel" })]];
     const name = provider === "google" ? "Google" : "Microsoft";
     return json(200, `<!doctype html><title>Stand-in ${name}</title><body style="font:16px system-ui;max-width:32rem;margin:15vh auto;padding:0 1rem"><h1>Stand-in ${name} sign-in</h1><p>This is a local copy for testing. No real account is involved.</p><ul>${choices.map(([label, href]) => `<li style="margin:.75rem 0"><a href="${href}">${label}</a></li>`).join("")}</ul>`);

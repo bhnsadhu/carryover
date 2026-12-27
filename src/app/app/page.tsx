@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Feed, Latest, Permissions, SourceSummary, Wordmark } from "../../ui/pieces.tsx";
 import { GoogleLink } from "../../ui/time-zone.tsx";
 import type { DashboardView } from "../../ui/types.ts";
 import { getContext, hasMicrosoft, isReady } from "../../web/context.ts";
+import { isInAppBrowser } from "../../web/in-app.ts";
 import { NOTICES, isNotice } from "../../web/notices.ts";
 import { currentUser } from "../../web/session.ts";
+import { SITE } from "../../web/site.ts";
 import { dashboardView } from "../../web/view.ts";
 import { signOutAction } from "./actions.ts";
-import { CheckNow, DeleteAccount, LinkForm, LiveRefresh, SourceButtons, SourceSettings } from "./parts.tsx";
+import { CheckNow, CopyAddress, DeleteAccount, LinkForm, LiveRefresh, SourceButtons, SourceSettings } from "./parts.tsx";
 
 export const metadata: Metadata = { title: "Your calendars", robots: { index: false, follow: false } };
 
@@ -20,7 +23,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { notice: code } = await searchParams;
   const notice: Notice = isNotice(code) ? NOTICES[code] : null;
   const user = await currentUser();
-  if (!user) return <SignedOut notice={notice ?? (isReady() ? null : NOTICES.not_ready)} />;
+  if (!user) return <SignedOut notice={notice} isInApp={isInAppBrowser((await headers()).get("user-agent"))} />;
 
   const view = await dashboardView(await getContext(), user);
   return (
@@ -151,7 +154,9 @@ function Connect() {
   );
 }
 
-function SignedOut({ notice }: { notice: Notice }) {
+function SignedOut({ notice, isInApp }: { notice: Notice; isInApp: boolean }) {
+  const address = `${SITE.url}/app`;
+  const shown = !isReady() ? NOTICES.not_ready : isInApp ? NOTICES.in_app : notice;
   return (
     <div className="app ui">
       <header className="app-bar">
@@ -160,12 +165,18 @@ function SignedOut({ notice }: { notice: Notice }) {
         </a>
       </header>
       <main className="app-main app-narrow">
-        {notice && <NoticePanel notice={notice} />}
+        {shown && <NoticePanel notice={shown} />}
         <section className="panel sign-in">
           <h1>Sign in with Google</h1>
           <p>Use the Google account whose calendar should get your Outlook events. Google will ask you to allow two things:</p>
           <Permissions />
-          {isReady() && <GoogleLink className="btn btn-primary">Continue with Google</GoogleLink>}
+          {isReady() && !isInApp && <GoogleLink className="btn btn-primary">Continue with Google</GoogleLink>}
+          {isReady() && isInApp && (
+            <div className="copy-address">
+              <span>{address.replace(/^https?:\/\//, "")}</span>
+              <CopyAddress address={address} />
+            </div>
+          )}
         </section>
       </main>
     </div>

@@ -90,7 +90,10 @@ export async function recreateAction(_: ActionResult, form: FormData): Promise<A
 }
 
 export async function disconnectAction(_: ActionResult, form: FormData): Promise<ActionResult> {
-  return withSource(form, (ctx, source, user) => disconnect(ctx, user, source, { deleteCalendar: form.get("copies") === "delete" }));
+  return withSource(form, async (ctx, source, user) => {
+    const isClean = await disconnect(ctx, user, source, { deleteCalendar: form.get("copies") === "delete" });
+    if (!isClean) redirect("/app?notice=calendar_left");
+  });
 }
 
 export async function signOutAction(): Promise<void> {
@@ -100,8 +103,8 @@ export async function signOutAction(): Promise<void> {
 
 export async function deleteAccountAction(_: ActionResult, form: FormData): Promise<ActionResult> {
   return asUser(async (ctx, user) => {
-    await deleteAccount(ctx, user, { deleteCalendars: form.get("copies") === "delete" });
+    const isAllGone = await deleteAccount(ctx, user, { deleteCalendars: form.get("copies") === "delete" });
     await closeSession(ctx);
-    redirect("/app?notice=deleted");
+    redirect(isAllGone ? "/app?notice=deleted" : "/app?notice=deleted_calendar_left");
   });
 }

@@ -22,7 +22,7 @@ describe("accounts", () => {
     invite(world, "m2", 2);
   });
 
-  test("explains when the calendar box was left unticked", async () => {
+  test("explains when the calendar box was left unchecked", async () => {
     await assert.rejects(signInWithGoogle(world.ctx, world.outside, { sub: "g2", email: "new@gmail.com" }, "openid email"), code("calendar_box"));
   });
 
@@ -40,6 +40,7 @@ describe("accounts", () => {
     await signInWithGoogle(world.ctx, world.outside, { sub: "g2", email: "two@gmail.com" });
     await signInWithGoogle(world.ctx, world.outside, { sub: "g3", email: "three@gmail.com" });
     await assert.rejects(signInWithGoogle(world.ctx, world.outside, { sub: "g4", email: "four@gmail.com" }), code("full"));
+    assert.equal(world.outside.requests.at(-1)!.path, "/google/revoke", "access that won't be used is handed back");
     assert.equal((await signInWithGoogle(world.ctx, world.outside)).id, world.user.id);
   });
 
@@ -149,10 +150,22 @@ describe("accounts", () => {
     assert.equal(world.outside.calendars.size, 1, "only its own calendar went");
   });
 
+  test("admits it when Google won't delete the calendar", async () => {
+    const id = await connect(world, "link");
+    await syncSource(world.ctx, id);
+    world.outside.fail(/DELETE \/google/, 503, {}, { times: 99 });
+    assert.equal(await disconnect(world.ctx, world.user, (await getSource(world.ctx, id))!, { deleteCalendar: true }), false);
+    assert.equal((await listSources(world.ctx, world.user.id)).length, 0, "syncing stops all the same");
+
+    await syncSource(world.ctx, await connect(world, "link"));
+    assert.equal(await deleteAccount(world.ctx, world.user, { deleteCalendars: true }), false);
+    assert.equal(await getUser(world.ctx, world.user.id), null);
+  });
+
   test("deleting the account leaves nothing behind", async () => {
     await syncSource(world.ctx, await connect(world, "link"));
     await startSession(world.ctx, world.user.id);
-    await deleteAccount(world.ctx, world.user, { deleteCalendars: true });
+    assert.equal(await deleteAccount(world.ctx, world.user, { deleteCalendars: true }), true);
     for (const table of ["users", "sources", "links", "activity", "sessions"]) {
       assert.equal((await world.db.query(`select 1 from ${table}`)).length, 0, table);
     }
