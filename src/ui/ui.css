@@ -173,7 +173,12 @@
   transform: translateX(16px);
 }
 
-/* Last change: the invite and its copy */
+/* Last change: the invite and its copy. It and the list below it fit themselves to their panel, not to the screen. */
+[data-ui] .latest,
+[data-ui] .feed {
+  container-type: inline-size;
+}
+
 [data-ui] .latest-head {
   display: flex;
   align-items: baseline;
@@ -408,13 +413,28 @@
   [data-ui] .link-field {
     flex-direction: column;
   }
+}
 
-  [data-ui] .latest .event {
-    padding: 0.6em 0.75em;
+@container (max-width: 25rem) {
+  [data-ui] .latest-pair {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  [data-ui] .latest .event-when {
-    white-space: normal;
+  /* The label goes in front of its block. */
+  [data-ui] .latest figure {
+    display: grid;
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+  }
+
+  [data-ui] .latest figcaption {
+    order: -1;
+  }
+
+  [data-ui] .latest .event {
+    min-height: 60px;
+    padding: 8px 14px;
   }
 
   [data-ui] .feed-row {

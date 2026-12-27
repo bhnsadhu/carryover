@@ -60,9 +60,17 @@ function Comparison() {
           {rows.map(({ what, google, link, signedIn }, index) => (
             <tr key={what} data-reveal style={order(index)}>
               <th scope="row">{what}</th>
-              <td data-label="Google alone">{google}</td>
-              <td data-label={both ? "Carryover, link" : "Carryover"}>{link}</td>
-              {both && <td data-label="Carryover, signed in">{signedIn}</td>}
+              <td data-label="Google alone">
+                <span>{google}</span>
+              </td>
+              <td data-label={both ? "Carryover, link" : "Carryover"}>
+                <span>{link}</span>
+              </td>
+              {both && (
+                <td data-label="Carryover, sign-in">
+                  <span>{signedIn}</span>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>
