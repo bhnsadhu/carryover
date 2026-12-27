@@ -57,7 +57,7 @@ export function fillCalendar(outside: StandIns): void {
   add(sampleEvent("study", "Study group", midnight(1) + 19 * HOUR, 60, {
     location: { displayName: "Library, floor 2" },
     // This one also went to the Google address, so it is already on that calendar.
-    attendees: [{ emailAddress: { name: "Sam Lee", address: "s.lee@gmail.com" } }],
+    attendees: [{ emailAddress: { name: "Sam Lee", address: "sam@example.com" } }],
   }));
   add({ ...sampleEvent("fair", "Career fair", 0, 0), isAllDay: true, start: utc(Date.parse(new Date(Date.now() + 9 * DAY).toISOString().slice(0, 10))), end: utc(Date.parse(new Date(Date.now() + 10 * DAY).toISOString().slice(0, 10))) });
 }

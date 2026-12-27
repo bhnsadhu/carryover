@@ -52,8 +52,8 @@ interface Person {
   hd?: string;
 }
 
-export const GMAIL: Person = { sub: "google-1", email: "s.lee@gmail.com" };
-export const SCHOOL: Person = { sub: "ms-1", email: "sam@school.example" };
+const GOOGLE: Person = { sub: "google-1", email: "sam@example.com", hd: "example.com" };
+const SCHOOL: Person = { sub: "ms-1", email: "sam@school.example" };
 
 const json = (status: number, body?: unknown): Reply => ({ status, body });
 const googleError = (status: number, reason: string) => json(status, { error: { code: status, message: reason, errors: [{ reason }] } });
@@ -109,7 +109,7 @@ export class StandIns {
   }
 
   /** Signs someone in without a browser and returns the one-time code. */
-  issueCode(provider: "google" | "microsoft", request: Pick<Code, "nonce" | "challenge" | "clientId">, person = provider === "google" ? GMAIL : SCHOOL, scope?: string): string {
+  issueCode(provider: "google" | "microsoft", request: Pick<Code, "nonce" | "challenge" | "clientId">, person = provider === "google" ? GOOGLE : SCHOOL, scope?: string): string {
     const code = randomUUID();
     this.#codes.set(code, { ...request, person, scope: scope ?? (provider === "google" ? `openid email ${CALENDAR_SCOPE}` : "openid email profile Calendars.Read") });
     return code;
@@ -299,7 +299,7 @@ export class StandIns {
     const allow = redirect({ code: this.issueCode(provider, request) });
     const choices =
       provider === "google"
-        ? [["Allow", allow], ["Allow, but leave the calendar box unchecked", redirect({ code: this.issueCode("google", request, GMAIL, "openid email") })], ["Cancel", redirect({ error: "access_denied" })]]
+        ? [["Allow", allow], ["Allow, but leave the calendar box unchecked", redirect({ code: this.issueCode("google", request, GOOGLE, "openid email") })], ["Cancel", redirect({ error: "access_denied" })]]
         : [["Accept", allow], ["My organization needs to approve this app", redirect({ error: "access_denied", error_description: "AADSTS90094: The grant requires admin permission." })], ["Cancel", redirect({ error: "access_denied", error_subcode: "cancel" })]];
     const name = provider === "google" ? "Google" : "Microsoft";
     return json(200, `<!doctype html><title>Stand-in ${name}</title><body style="font:16px system-ui;max-width:32rem;margin:15vh auto;padding:0 1rem"><h1>Stand-in ${name} sign-in</h1><p>This is a local copy for testing. No real account is involved.</p><ul>${choices.map(([label, href]) => `<li style="margin:.75rem 0"><a href="${href}">${label}</a></li>`).join("")}</ul>`);

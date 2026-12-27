@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { once } from "node:events";
 import { mkdir, rm } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { connect } from "../src/server/db.ts";
@@ -13,7 +14,7 @@ import { StandIns } from "./server.ts";
  */
 const { values: options } = parseArgs({ options: { port: { type: "string", default: "3000" }, built: { type: "boolean", default: false } } });
 const appUrl = `http://localhost:${options.port}`;
-const DATA = ".data/trial";
+const DATA = `.data/trial-${options.port}`;
 
 const outside = new StandIns();
 outside.appUrl = appUrl;
@@ -50,9 +51,18 @@ const schedule = setInterval(() => {
 
 console.log(`\nCarryover:                  ${appUrl}\nPretend Outlook and Google: ${origin}\n`);
 
+let isFinishing = false;
 async function finish(): Promise<void> {
+  if (isFinishing) return;
+  isFinishing = true;
   clearInterval(schedule);
-  app.kill();
+  // An open browser tab keeps talking to the app while that closes, even when a new one has started
+  // by then. So this waits until it is really gone, which may take a second at most.
+  if (app.exitCode === null && app.signalCode === null) {
+    app.kill();
+    setTimeout(() => app.kill("SIGKILL"), 1_000);
+    await once(app, "exit");
+  }
   await outside.stop();
   process.exit();
 }
