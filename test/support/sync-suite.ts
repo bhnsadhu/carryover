@@ -172,7 +172,8 @@ export function syncSuite(kind: SourceKind): void {
       assert.deepEqual(await sweep(world.ctx), { synced: 1 });
       assert.deepEqual(await sweep(world.ctx), {});
       invite(world, "m8", 8);
-      world.later(15 * MINUTE);
+      // A run can start late in one quarter hour and early in the next. Both have to count.
+      world.later(6 * MINUTE);
       assert.deepEqual(await sweep(world.ctx), { synced: 1 });
       inStep();
     });

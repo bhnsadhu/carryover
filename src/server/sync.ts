@@ -37,9 +37,16 @@ const PARALLEL_WRITES = 4;
 const SAVE_EVERY = 25;
 const MAX_ROUNDS = 3;
 
-/** Links have to be polled. Microsoft sends notifications, so its checks are only a safety net. */
-const POLL_INTERVAL = 14 * MINUTE;
+/**
+ * Links have to be polled. The schedule sets the pace, once in every quarter hour at a moment of its
+ * own choosing, so this only keeps two checks that land close together from both asking Outlook.
+ */
+const POLL_INTERVAL = 5 * MINUTE;
+/** Microsoft sends notifications, so its checks are only a safety net. */
 const SAFETY_INTERVAL = 6 * HOUR;
+/** Doubles with every failure in a row. */
+const RETRY_AFTER = 14 * MINUTE;
+const LONGEST_WAIT = 6 * HOUR;
 /** How long a mass disappearance must last before it is believed. */
 const HOLD_TIME = 10 * MINUTE;
 /** A link gets a few tries, because Outlook drops one now and then for no reason. */
@@ -340,7 +347,7 @@ async function recordFailure(ctx: Context, source: Source, user: User, error: un
   }
 
   console.error("Sync failed", { source: source.id, failures, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) });
-  const wait = Math.min(POLL_INTERVAL * 2 ** Math.min(failures - 1, 6), 6 * HOUR);
+  const wait = Math.min(RETRY_AFTER * 2 ** Math.min(failures - 1, 6), LONGEST_WAIT);
   await updateSource(ctx, source.id, { ...clear, failures, lastError: explainFailure(error), nextCheckAt: new Date(now + wait) });
   const lastGood = (source.checkedAt ?? source.createdAt).getTime();
   if (now - lastGood > WARN_AFTER) await warn(ctx, source, user, "Outlook hasn’t synced for a day", "Carryover keeps trying on its own. Open it to see what is wrong.");

@@ -116,7 +116,7 @@ function statusOf(source: Source, health: Health, clock: Clock): { status: strin
     case "waiting":
       return { status: "Waiting for your Google sign-in", detail: null };
     case "retrying":
-      return { status: `Trying again by ${clock.time(source.nextCheckAt.getTime())}`, detail: `${source.lastError ?? "Something went wrong."} Your copies are safe in the meantime.` };
+      return { status: `Trying again by ${clock.time(latestCheck(source.nextCheckAt.getTime(), clock.now))}`, detail: `${source.lastError ?? "Something went wrong."} Your copies are safe in the meantime.` };
     case "syncing":
       return { status: source.settled ? "Copying the latest changes" : "Copying your calendar for the first time", detail: source.settled ? null : "Soonest events go first. You can close this page." };
     case "holding":
@@ -124,6 +124,15 @@ function statusOf(source: Source, health: Health, clock: Clock): { status: strin
     case "fine":
       return { status: checked, detail: null };
   }
+}
+
+/**
+ * One scheduled check starts somewhere in every quarter hour. The one in the current quarter may
+ * already be over, so the end of the next quarter is the earliest time that is safe to promise.
+ */
+export function latestCheck(due: number, now: number): number {
+  const quarter = 15 * MINUTE;
+  return (Math.floor(Math.max(due, now) / quarter) + 2) * quarter;
 }
 
 function headline(user: User, sources: Source[], views: SourceView[], clock: Clock): Pick<DashboardView, "title" | "subtitle"> {
@@ -145,10 +154,8 @@ function headline(user: User, sources: Source[], views: SourceView[], clock: Clo
   const oldest = Math.min(...active.map(({ checkedAt }) => checkedAt?.getTime() ?? clock.now));
   const nextLook = Math.min(...active.map(({ nextCheckAt }) => nextCheckAt.getTime()));
   const copied = active.reduce((sum, source) => sum + source.copied, 0);
-  // Scheduled checks start on the quarter hour, give or take, so promise the end of that window.
-  const by = clock.time(Math.ceil((Math.max(nextLook, clock.now) + 15 * MINUTE) / (5 * MINUTE)) * 5 * MINUTE);
   const listens = active.every((source) => source.kind === "microsoft" && (source.subscriptionExpiresAt?.getTime() ?? 0) > clock.now);
-  const next = listens || nextLook - clock.now > HOUR ? "Microsoft sends word when something changes." : `The next look is by ${by}.`;
+  const next = listens || nextLook - clock.now > HOUR ? "Microsoft sends word when something changes." : `The next look is by ${clock.time(latestCheck(nextLook, clock.now))}.`;
   return { title: "Google is up to date", subtitle: `${count(copied, "event")} copied. Checked ${clock.ago(oldest)}. ${next}` };
 }
 
