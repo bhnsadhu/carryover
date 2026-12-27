@@ -12,7 +12,7 @@ export const NOTICES = {
   google_failed: { title: "Google didn’t finish the sign-in", detail: "This is usually over in a minute. Please try again." },
   calendar_box: {
     title: "The calendar box was left unticked",
-    detail: "Google signed you in without letting Carryover make a calendar. Try again and tick the box beside the calendar permission.",
+    detail: "Google signed you in without letting Carryover make a calendar. Try again and check the box next to the calendar permission.",
   },
   full: { title: "Every place is taken", detail: "Carryover runs on free hosting and has no room for new accounts right now. You can run your own copy from the code." },
   school_approval: {

@@ -66,13 +66,18 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
   gap: 16px;
-  align-items: start;
 }
 
 .app-stack {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+
+/* The list of changes reaches down to where the other column ends. */
+.app-stack:first-child > :last-child {
+  flex: 1;
 }
 
 .app .latest {

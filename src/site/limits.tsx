@@ -61,7 +61,7 @@ function Band({ limit: { sentence, why, answer, side }, index }: { limit: Limit;
           {why}
         </p>
       </div>
-      <span data-ui>
+      <span className="ui" data-ui>
         <button key={side ? "on" : presses} type="button" className="switch switch-large" role="switch" aria-checked={isOn} aria-label={sentence} data-refuses={!side && presses > 0 ? "" : undefined} onClick={press} />
       </span>
     </li>

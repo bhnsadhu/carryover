@@ -5,7 +5,7 @@ import { Wordmark } from "../../ui/pieces.tsx";
 /** Shown when the dashboard can't be put together, usually because the database doesn't answer. */
 export default function DashboardError({ retry }: { retry: () => void }) {
   return (
-    <div className="app" data-ui>
+    <div className="app ui">
       <header className="app-bar">
         <a href="/" aria-label="Carryover, home page">
           <Wordmark />

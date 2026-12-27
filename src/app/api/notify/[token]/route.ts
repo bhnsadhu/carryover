@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { receiveNotification } from "../../../../server/notify.ts";
 import { readNotifyToken } from "../../../../server/subscription.ts";
 import { syncAfterwards } from "../../../../web/catch-up.ts";
-import { getContext } from "../../../../web/context.ts";
+import { getContext, isReady } from "../../../../web/context.ts";
 
 export const maxDuration = 300;
 
@@ -11,6 +11,7 @@ const MAX_BODY = 200_000;
 /** Microsoft calls this when an Outlook calendar changes. It wants an answer within three seconds. */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+  if (!isReady()) return new Response(null, { status: 404 });
   const ctx = await getContext();
   if (!readNotifyToken(ctx, token)) return new Response(null, { status: 404 });
 

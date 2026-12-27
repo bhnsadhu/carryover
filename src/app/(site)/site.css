@@ -12,7 +12,7 @@
   }
 }
 
-.site :is(h2, h3):not([data-ui] *),
+.site :is(h2, h3):not(.ui *),
 .band-sentence {
   font: 800 var(--step-head) / 0.92 var(--font-display), sans-serif;
   letter-spacing: -0.005em;
@@ -190,59 +190,59 @@
   background: var(--surface);
 }
 
-[data-ui].remote {
+.ui.remote {
   font-size: 1rem;
 }
 
-[data-ui] legend {
+.ui legend {
   padding: 0;
   font-size: var(--step-body);
   font-weight: 600;
 }
 
-[data-ui] .remote-grid {
+.ui .remote-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 32px;
   margin-top: 18px;
 }
 
-[data-ui] .chip {
+.ui .chip {
   display: grid;
   gap: 8px;
   align-content: start;
 }
 
-[data-ui] .chip label {
+.ui .chip label {
   display: flex;
   justify-content: space-between;
   font-weight: 400;
 }
 
-[data-ui] .chip output {
+.ui .chip output {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-[data-ui] .chip input[type="text"] {
+.ui .chip input[type="text"] {
   min-height: 42px;
   border-radius: var(--radius);
   font-weight: 600;
 }
 
-[data-ui] .chip-row {
+.ui .chip-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 32px;
 }
 
-[data-ui] .swatches {
+.ui .swatches {
   display: flex;
   gap: 8px;
 }
 
-[data-ui] .swatches label {
+.ui .swatches label {
   position: relative;
   width: 28px;
   height: 28px;
@@ -252,16 +252,16 @@
   transition: transform 180ms var(--ease-out);
 }
 
-[data-ui] .swatches label:has(:checked) {
+.ui .swatches label:has(:checked) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
-[data-ui] .swatches label:has(:focus-visible) {
+.ui .swatches label:has(:focus-visible) {
   outline-offset: 4px;
 }
 
-[data-ui] .swatches input {
+.ui .swatches input {
   position: absolute;
   inset: -6px -4px;
   margin: 0;
@@ -270,25 +270,25 @@
 }
 
 @media (hover: hover) {
-  [data-ui] .swatches label:hover {
+  .ui .swatches label:hover {
     transform: scale(1.12);
   }
 }
 
-[data-ui] .remote-said {
+.ui .remote-said {
   min-height: 1.45em;
   margin-top: 20px;
   font-weight: 600;
 }
 
-[data-ui] .remote-code summary {
+.ui .remote-code summary {
   width: fit-content;
   margin-top: 4px;
   color: var(--muted);
   cursor: pointer;
 }
 
-[data-ui] .remote-code pre {
+.ui .remote-code pre {
   max-height: 15rem;
   margin: 12px 0 10px;
   padding: 16px;
@@ -415,21 +415,21 @@ html:not(.js) .stage-slider {
   padding: 40px var(--margin) 0;
 }
 
-.stage-picture [data-ui] {
+.stage-picture .ui {
   width: min(100%, 460px);
   color: var(--ink);
 }
 
-.stage-picture [data-ui] .panel {
+.stage-picture .ui .panel {
   border: 0;
   border-radius: var(--radius);
 }
 
-[data-ui] .panel-title {
+.ui .panel-title {
   font-size: 1.0625rem;
 }
 
-[data-ui] .field {
+.ui .field {
   flex: 1;
   min-width: 0;
   padding: 7px 12px;
@@ -439,7 +439,7 @@ html:not(.js) .stage-slider {
   white-space: nowrap;
 }
 
-.stage-picture [data-ui] .latest + .feed {
+.stage-picture .ui .latest + .feed {
   margin-top: 18px;
 }
 
@@ -637,23 +637,23 @@ html:not(.js) .stage-slider {
   margin-top: 14px;
 }
 
-[data-ui] .switch-large {
+.ui .switch-large {
   width: 104px;
   height: 60px;
   border-radius: 30px;
 }
 
-[data-ui] .switch-large::before {
+.ui .switch-large::before {
   inset: 7px auto auto 7px;
   width: 46px;
   height: 46px;
 }
 
-[data-ui] .switch-large[aria-checked="true"]::before {
+.ui .switch-large[aria-checked="true"]::before {
   transform: translateX(44px);
 }
 
-.band[data-side="outlook"] [data-ui] .switch {
+.band[data-side="outlook"] .ui .switch {
   background: var(--copy);
 }
 
@@ -1022,7 +1022,7 @@ html:not(.js) .stage-slider {
     animation: rise 520ms var(--ease-out) backwards;
   }
 
-  [data-ui] .switch[data-refuses]::before {
+  .ui .switch[data-refuses]::before {
     animation: refuse 420ms var(--ease-out);
   }
 }
@@ -1155,12 +1155,12 @@ html:not(.js) .stage-slider {
     padding: 20px;
   }
 
-  [data-ui] .remote-grid {
+  .ui .remote-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
-  [data-ui] .swatches label {
+  .ui .swatches label {
     width: 32px;
     height: 32px;
   }
@@ -1189,7 +1189,7 @@ html:not(.js) .stage-slider {
   }
 
   /* One day of changes is what fits above the slider. */
-  .stage-picture [data-ui] .feed > :nth-child(n + 2) {
+  .stage-picture .ui .feed > :nth-child(n + 2) {
     display: none;
   }
 
@@ -1321,19 +1321,19 @@ html:not(.js) .stage-slider {
     margin-top: 8px;
   }
 
-  [data-ui] .switch-large {
+  .ui .switch-large {
     width: 74px;
     height: 44px;
     border-radius: 22px;
   }
 
-  [data-ui] .switch-large::before {
+  .ui .switch-large::before {
     inset: 5px auto auto 5px;
     width: 34px;
     height: 34px;
   }
 
-  [data-ui] .switch-large[aria-checked="true"]::before {
+  .ui .switch-large[aria-checked="true"]::before {
     transform: translateX(30px);
   }
 

@@ -90,7 +90,7 @@ export function Stages() {
               <p>{text}</p>
             </div>
             <div className="stage-picture">
-              <div role="img" aria-label={alt} data-ui>
+              <div className="ui" role="img" aria-label={alt} data-ui>
                 {picture}
               </div>
             </div>

@@ -106,7 +106,7 @@ function Sentence({ invite, scene }: { invite: Invite; scene: Scene }) {
         <span className="mask">
           <span style={{ "--i": 0 } as CSSProperties}>Sent to Outlook</span>
         </span>{" "}
-        <span className="slot" aria-hidden="true" data-ui>
+        <span className="slot ui" aria-hidden="true" data-ui>
           <EventBlock tone="outlook" title={invite.title.trim() || "Untitled"} when={slotTime(invite.start)} isOver={invite.isCalledOff} />
           <span className="flyer" ref={flyer}>
             <EventBlock tone="google" title={shown.title} when={slotTime(shown.start)} />
@@ -114,7 +114,7 @@ function Sentence({ invite, scene }: { invite: Invite; scene: Scene }) {
         </span>
       </span>{" "}
       <span className="sentence-line">
-        <span className="slot" aria-hidden="true" data-gone={copy ? undefined : ""} title={said} data-ui>
+        <span className="slot ui" aria-hidden="true" data-gone={copy ? undefined : ""} title={said} data-ui>
           <span className="landed" ref={landed}>
             <EventBlock tone="google" title={shown.title} when={slotTime(shown.start)} />
           </span>
@@ -137,7 +137,7 @@ function Remote({ invite, scene, change }: { invite: Invite; scene: Scene; chang
   };
 
   return (
-    <form className="remote" data-ui onSubmit={(event) => event.preventDefault()}>
+    <form className="remote ui" data-ui onSubmit={(event) => event.preventDefault()}>
       <fieldset>
         <legend>Change the invite and watch its copy</legend>
         <div className="remote-grid">

@@ -16,7 +16,7 @@ const MAX_SOURCES = 5;
 export async function signIn(ctx: Context, { tokens, profile }: { tokens: Tokens; profile: GoogleProfile }, timeZone: string | null): Promise<string | null> {
   const { db, vault, config } = ctx;
   if (!tokens.scopes.includes(CALENDAR_SCOPE)) {
-    throw new UserError("calendar_box", "Google signed you in without the calendar permission. Try again and tick the calendar box.");
+    throw new UserError("calendar_box", "Google signed you in without the calendar permission. Try again and check the calendar box.");
   }
   const zone = timeZone && isTimeZone(timeZone) ? timeZone : null;
   const existing = (await db.query<{ id: string; refresh: string | null; state: string }>("select id, refresh_token as refresh, google_state as state from users where google_sub = $1", [profile.sub]))[0];

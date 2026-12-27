@@ -43,7 +43,7 @@ export function Permissions() {
       </div>
       <div>
         <dt>Calendars it makes itself</dt>
-        <dd>It makes one called Outlook and writes there. Your own calendars stay out of its reach. If Google shows a box to tick, tick it.</dd>
+        <dd>It makes one called Outlook and writes there. Your own calendars stay out of its reach. If Google shows a box to check, check it.</dd>
       </div>
     </dl>
   );

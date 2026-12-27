@@ -24,7 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const view = await dashboardView(await getContext(), user);
   return (
-    <div className="app" data-ui>
+    <div className="app ui">
       <header className="app-bar">
         <a href="/" aria-label="Carryover, home page">
           <Wordmark />
@@ -153,7 +153,7 @@ function Connect() {
 
 function SignedOut({ notice }: { notice: Notice }) {
   return (
-    <div className="app" data-ui>
+    <div className="app ui">
       <header className="app-bar">
         <a href="/" aria-label="Carryover, home page">
           <Wordmark />
