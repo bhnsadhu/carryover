@@ -44,7 +44,7 @@ export function syncSuite(kind: SourceKind): void {
       invite(world, "m7", 7);
       assert.equal(await sync(), "synced");
       inStep();
-      assert.deepEqual((await activity()).filter((line) => !line.startsWith("first")).sort(), ["added: Meeting m7", `cancelled: ${kind === "link" ? "Canceled: " : ""}Meeting m3`, "moved: Meeting m1", "removed: Meeting m4", "updated: Renamed"].sort());
+      assert.deepEqual((await activity()).filter((line) => !line.startsWith("first")).sort(), ["added: Meeting m7", "cancelled: Meeting m3", "moved: Meeting m1", "removed: Meeting m4", "updated: Renamed"].sort());
     });
 
     test("a reply lost on the way back doesn't create a second copy", async () => {
@@ -103,7 +103,7 @@ export function syncSuite(kind: SourceKind): void {
       world.later(DAY + MINUTE);
       assert.equal(await sync(), "synced");
       inStep();
-      assert.equal(world.outside.copies().find(({ id: copy }) => copy === first!.id)!.colorId, "11", "your colours survive");
+      assert.equal(world.outside.copies().find(({ id: copy }) => copy === first!.id)!.colorId, "11", "your colors survive");
       assert.ok((await activity()).some((line) => line.startsWith("restored")));
     });
 

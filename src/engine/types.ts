@@ -34,6 +34,9 @@ export interface SourceEvent {
   link: string | null;
 }
 
+/** Outlook puts this in front of the title of a meeting that was called off. */
+export const CALLED_OFF = /^cancell?ed:\s*/i;
+
 /** An entry that exists in Outlook but could not be read safely. */
 export interface Unreadable {
   group: string;

@@ -106,7 +106,7 @@ export class Calendars {
     const events = `/calendars/${encodeURIComponent(calendarId)}/events`;
     if (exists) {
       try {
-        // A patch leaves colours and anything else you set by hand alone.
+        // A patch leaves colors and anything else you set by hand alone.
         await this.#call(`${events}/${id}`, { method: "PATCH", json: body });
         return;
       } catch (error) {

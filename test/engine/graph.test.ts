@@ -30,7 +30,8 @@ test("refuses to guess when Outlook answers in an unexpected time zone", () => {
 });
 
 test("marks cancelled and declined meetings, which Outlook keeps on the calendar", () => {
-  assert.equal(read({ isCancelled: true }).status, "cancelled");
+  const calledOff = read({ isCancelled: true, subject: "Canceled: Seminar" });
+  assert.deepEqual([calledOff.status, calledOff.title], ["cancelled", "Seminar"]);
   assert.equal(read({ responseStatus: { response: "declined" } }).status, "declined");
 });
 

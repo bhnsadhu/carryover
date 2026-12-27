@@ -6,8 +6,8 @@ import { GoogleLink } from "../ui/time-zone.tsx";
 import { SITE } from "../web/site.ts";
 import { type Carried, FIRST_INVITE, type Invite, carry, clock } from "./sandbox.ts";
 
-/** The names Google Calendar gives its event colours. */
-const COLOURS = [
+/** The names Google Calendar gives its event colors. */
+const COLORS = [
   ["Tangerine", "#f4511e"],
   ["Banana", "#f6bf26"],
   ["Sage", "#33b679"],
@@ -129,10 +129,10 @@ function Sentence({ invite, scene }: { invite: Invite; scene: Scene }) {
 
 function Remote({ invite, scene, change }: { invite: Invite; scene: Scene; change: (patch: Partial<Invite>) => void }) {
   const id = useId();
-  const [colour, setColour] = useState<string>(COLOURS[0][1]);
+  const [color, setColor] = useState<string>(COLORS[0][1]);
   const pick = (hex: string) => {
-    setColour(hex);
-    // Colour means Google everywhere on this page, so the whole page follows.
+    setColor(hex);
+    // Color means Google everywhere on this page, so the whole page follows.
     document.documentElement.style.setProperty("--copy", hex);
   };
 
@@ -155,12 +155,12 @@ function Remote({ invite, scene, change }: { invite: Invite; scene: Scene; chang
             <label htmlFor={`${id}-off`}>Call it off</label>
             <button id={`${id}-off`} type="button" className="switch" role="switch" aria-checked={invite.isCalledOff} onClick={() => change({ isCalledOff: !invite.isCalledOff })} />
           </div>
-          <div className="chip chip-row" role="radiogroup" aria-label="Colour on Google">
-            <span aria-hidden="true">Colour</span>
+          <div className="chip chip-row" role="radiogroup" aria-label="Color on Google">
+            <span aria-hidden="true">Color</span>
             <span className="swatches">
-              {COLOURS.map(([name, hex]) => (
+              {COLORS.map(([name, hex]) => (
                 <label key={hex} style={{ "--swatch": hex } as CSSProperties}>
-                  <input type="radio" name={`${id}-colour`} checked={colour === hex} onChange={() => pick(hex)} />
+                  <input type="radio" name={`${id}-color`} checked={color === hex} onChange={() => pick(hex)} />
                   <span className="sr-only">{name}</span>
                 </label>
               ))}

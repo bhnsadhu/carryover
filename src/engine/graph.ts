@@ -1,5 +1,5 @@
 import { allDay, timed } from "./time.ts";
-import type { SourceEvent, Unreadable, When } from "./types.ts";
+import { CALLED_OFF, type SourceEvent, type Unreadable, type When } from "./types.ts";
 
 interface GraphTime {
   dateTime: string;
@@ -77,7 +77,7 @@ export function readGraphEvent(raw: GraphEvent): SourceEvent | Unreadable {
     group,
     // The original slot stays put when one date of a series is moved, so the copy moves with it.
     occurrence: repeats ? (raw.originalStart ?? raw.id) : null,
-    title: title ?? "(No title)",
+    title: (raw.isCancelled ? title?.replace(CALLED_OFF, "") : title) || "(No title)",
     when,
     status: raw.isCancelled ? "cancelled" : response === "declined" ? "declined" : "live",
     unanswered: response === "notResponded",

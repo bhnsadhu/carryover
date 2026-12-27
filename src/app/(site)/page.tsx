@@ -129,7 +129,7 @@ const QUESTIONS: [question: string, answer: string][] = [
   ],
   [
     "What if I change a copy in Google?",
-    "The colour you give it stays. The time, title and place belong to Outlook, so Carryover puts those back within a day. To really change an event, change it in Outlook.",
+    "The color you give it stays. The time, title and place belong to Outlook, so Carryover puts those back within a day. To really change an event, change it in Outlook.",
   ],
   ["Do reminders come along?", "With the Microsoft sign-in, each event keeps its own. A calendar link leaves reminders out, so there you choose one that goes for every event."],
   ["Does it work the other way round?", "Not yet. What you add in Google stays in Google. Outlook to Google came first, because that is the way invites get missed."],

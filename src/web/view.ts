@@ -108,7 +108,7 @@ function statusOf(source: Source, health: Health, clock: Clock): { status: strin
     case "outlook":
       return source.kind === "link"
         ? { status: "The calendar link stopped working", detail: "It was unpublished or replaced. Publish the calendar again in Outlook and paste the new link here. Your copies stay where they are." }
-        : { status: "Outlook needs a new sign-in", detail: "Microsoft ended Carryover's access, often after a password change. Sign in once and it picks up where it stopped. Your copies stay where they are." };
+        : { status: "Outlook needs a new sign-in", detail: "Microsoft ended Carryover’s access, often after a password change. Sign in once and it picks up where it stopped. Your copies stay where they are." };
     case "calendar":
       return { status: "Its Google calendar was deleted", detail: "Carryover stopped, in case you meant it. Make a new calendar to carry on, or disconnect this one." };
     case "paused":
@@ -138,7 +138,7 @@ function headline(user: User, sources: Source[], views: SourceView[], clock: Clo
     const { progress } = syncing;
     return { title: progress ? `${numbers.format(progress.done)} of ${numbers.format(progress.total)} copied` : "Reading your Outlook calendar", subtitle: "This runs on the server, so you can close the page." };
   }
-  if (has("retrying")) return { title: "Waiting for an answer", subtitle: "Outlook or Google didn't reply. Carryover keeps trying, and nothing gets removed in the meantime." };
+  if (has("retrying")) return { title: "Waiting for an answer", subtitle: "Outlook or Google didn’t reply. Carryover keeps trying, and nothing gets removed in the meantime." };
   if (views.every(({ health }) => health === "paused")) return { title: "Syncing is paused", subtitle: "Resume below to bring Google up to date." };
 
   const active = sources.filter(({ state }) => state === "active");
@@ -170,7 +170,7 @@ const VERBS: Record<Activity["kind"], string> = {
 
 /** Why a copy went away. */
 const GONE: Partial<Record<Activity["kind"], string>> = {
-  cancelled: "cancelled in Outlook",
+  cancelled: "canceled in Outlook",
   declined: "you declined it",
   removed: "no longer in Outlook",
   duplicate: "already on your own calendar",

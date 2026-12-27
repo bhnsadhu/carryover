@@ -22,7 +22,7 @@ export function toGoogleEvent(event: SourceEvent, { tag, fallbackReminder }: Map
   const place = event.location && !PLACEHOLDER_LOCATION.test(event.location) ? event.location : null;
 
   const facts = [
-    event.unanswered ? "You haven't answered this invite in Outlook yet." : null,
+    event.unanswered ? "You haven’t answered this invite in Outlook yet." : null,
     joinUrl ? `Join: ${joinUrl}` : null,
     event.organizer ? `From ${[event.organizer.name, event.organizer.email && `(${event.organizer.email})`].filter(Boolean).join(" ")}` : null,
   ].filter(Boolean);

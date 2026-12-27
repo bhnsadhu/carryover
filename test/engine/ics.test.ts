@@ -54,6 +54,7 @@ test("spots cancellations written either way", () => {
     vevent({ UID: "c", SUMMARY: "Canceled: how the show ended", DTSTART: "20261022T150000Z", DTEND: "20261022T160000Z" }),
   );
   assert.deepEqual(events.map(({ status }) => status), ["cancelled", "cancelled", "live"]);
+  assert.deepEqual(events.slice(1).map(({ title }) => title), ["Seminar", "Canceled: how the show ended"]);
 });
 
 test("reports an unknown time zone instead of guessing the hour", () => {

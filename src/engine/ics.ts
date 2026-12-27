@@ -1,6 +1,6 @@
 import ICAL from "ical.js";
 import { DAY, addDays, allDay, isTimeZone, overlaps, timed, wallClockToInstant } from "./time.ts";
-import type { Snapshot, SourceEvent, SyncWindow, Unreadable, When } from "./types.ts";
+import { CALLED_OFF, type Snapshot, type SourceEvent, type SyncWindow, type Unreadable, type When } from "./types.ts";
 
 /** Enough for a daily event that started 65 years ago. Stops a hostile rule from looping. */
 const MAX_REPEATS = 24_000;
@@ -84,12 +84,12 @@ function readComponent(uid: string, occurrence: string | null, component: ICAL.C
   const showAs = textOf(component, "x-microsoft-cdo-busystatus")?.toUpperCase();
   const privacy = textOf(component, "class")?.toUpperCase();
   // Outlook keeps a cancelled meeting on the calendar, retitled and marked free, until you delete it.
-  const cancelled = status === "CANCELLED" || (/^cancell?ed:/i.test(title ?? "") && (showAs === "FREE" || showAs === undefined));
+  const cancelled = status === "CANCELLED" || (CALLED_OFF.test(title ?? "") && (showAs === "FREE" || showAs === undefined));
 
   return {
     group: uid,
     occurrence,
-    title: title ?? "(No title)",
+    title: (cancelled ? title?.replace(CALLED_OFF, "") : title) || "(No title)",
     when,
     status: cancelled ? "cancelled" : "live",
     unanswered: false,
@@ -167,7 +167,7 @@ function instantOf(time: ICAL.Time, component: ICAL.Component, property: string,
   // ical.js quietly treats a zone it can't find as local time, which would move the meeting.
   const written = component.getFirstProperty(property)?.getFirstParameter("tzid");
   const named = written && /^tzone:\/\/Microsoft\/Utc$/i.test(written) ? "UTC" : written;
-  if (named && !isTimeZone(named)) throw new CannotRead(`It uses a time zone Carryover doesn't know (${named})`);
+  if (named && !isTimeZone(named)) throw new CannotRead(`It uses a time zone Carryover doesn’t know (${named})`);
   return wallClockToInstant(wallClock, named || floatingZone);
 }
 

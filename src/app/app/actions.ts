@@ -32,7 +32,7 @@ async function asUser(run: (ctx: Context, user: User) => Promise<void>): Promise
     // Next.js moves people to another page by throwing, and that has to get through.
     if (typeof (error as { digest?: unknown }).digest === "string") throw error;
     console.error("Dashboard action failed:", error instanceof Error ? error.message : error);
-    return { error: "That didn't work. Please try again in a minute." };
+    return { error: "That didn’t work. Please try again in a minute." };
   }
 }
 

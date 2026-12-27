@@ -19,7 +19,7 @@ const LIMITS: Limit[] = [
   },
   {
     sentence: "Writes to one Google calendar",
-    why: "It makes that calendar itself and calls it Outlook. Hide it, recolour it or delete it whenever you like.",
+    why: "It makes that calendar itself and calls it Outlook. Hide it, recolor it or delete it whenever you like.",
     answer: "Without this there is nowhere to carry it to.",
     side: "google",
   },

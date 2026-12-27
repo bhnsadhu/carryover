@@ -1,4 +1,4 @@
-/* Ink is Outlook. Colour is Google. Nothing else on the site is coloured. */
+/* Ink is Outlook. Color is Google. Nothing else on the site is colored. */
 :root {
   --ground: #ffffff;
   --surface: #f2f2f2;
@@ -6,7 +6,7 @@
   --paper: #ffffff;
   --muted: #5a5a5a;
   --danger: #b3261e;
-  /* Tangerine, one of Google Calendar's own event colours. */
+  /* Tangerine, one of Google Calendar's own event colors. */
   --copy: #f4511e;
 
   --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);

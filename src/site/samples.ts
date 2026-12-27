@@ -34,7 +34,7 @@ export const FEED: FeedDay[] = [
     label: "Today",
     entries: [
       { id: 1, at: "10:15 AM", verb: "Moved", title: "Advising appointment", note: null, before: "Tue, Feb 9, 1:00 PM", when: "Tue, Feb 9, 2:30 PM", isGone: false },
-      { id: 2, at: "8:45 AM", verb: "Removed", title: "Lab section", note: ", cancelled in Outlook", before: null, when: "Wed, Feb 3, 3:00 PM", isGone: true },
+      { id: 2, at: "8:45 AM", verb: "Removed", title: "Lab section", note: ", canceled in Outlook", before: null, when: "Wed, Feb 3, 3:00 PM", isGone: true },
     ],
   },
   {

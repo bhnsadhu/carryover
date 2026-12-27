@@ -345,7 +345,7 @@
   background: var(--ink);
 }
 
-/* How it works: from the ink side to the colour side */
+/* How it works: from the ink side to the color side */
 .stages {
   position: relative;
   background: var(--copy);
@@ -870,15 +870,28 @@ html:not(.js) .stage-slider {
   outline-color: var(--ink);
 }
 
+/* Nothing at this address */
+.lost {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  max-width: 32ch;
+  margin-top: clamp(2.25rem, 4.4vw, 4rem);
+}
+
 /* Privacy and terms */
 .prose {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 24px;
-  padding: clamp(2rem, 5vw, 5rem) var(--gutter) var(--gap);
+  align-items: start;
+  padding: clamp(1.75rem, 3.4vw, 3.5rem) var(--gutter) var(--gap);
 }
 
+/* Stays beside the text, however long that is. */
 .prose h1 {
+  position: sticky;
+  top: 24px;
   font: 800 var(--step-head) / 0.92 var(--font-display), sans-serif;
   text-transform: uppercase;
 }
@@ -886,6 +899,9 @@ html:not(.js) .stage-slider {
 .prose article {
   display: grid;
   gap: 16px;
+}
+
+.prose article > :not(table) {
   max-width: 68ch;
 }
 
@@ -909,6 +925,34 @@ html:not(.js) .stage-slider {
 
 .prose li::marker {
   color: var(--copy);
+}
+
+.prose table {
+  width: 100%;
+  margin: 8px 0;
+  border-spacing: 0;
+}
+
+.prose :is(th, td) {
+  padding: 16px 20px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose tr > :first-child {
+  width: 44%;
+}
+
+.prose tr > :last-child {
+  width: 26%;
+}
+
+.prose th {
+  font-weight: 600;
+}
+
+.prose tbody tr:nth-child(odd) > * {
+  background: var(--surface);
 }
 
 /* Arrivals */
@@ -1162,29 +1206,50 @@ html:not(.js) .stage-slider {
   }
 
   /* Four columns don't fit side by side, so each row becomes a block of its own. */
-  .compare table,
-  .compare tbody,
-  .compare tr,
-  .compare th,
-  .compare td,
-  .failures table,
-  .failures tbody,
-  .failures tr,
-  .failures th,
-  .failures td {
+  :is(.compare, .failures, .prose) :is(table, tbody, tr, th, td) {
     display: block;
   }
 
-  .compare thead,
-  .failures thead {
+  :is(.compare, .failures, .prose) thead {
     position: absolute;
     clip-path: inset(50%);
   }
 
-  .compare tbody,
-  .failures tbody {
+  :is(.compare, .failures, .prose) tbody {
     display: grid;
     gap: 28px;
+  }
+
+  .prose h1 {
+    position: static;
+  }
+
+  .prose tbody {
+    gap: 0;
+  }
+
+  .prose tbody tr {
+    padding: 14px 16px;
+  }
+
+  .prose tbody tr:nth-child(odd) {
+    background: var(--surface);
+  }
+
+  .prose tr > :nth-child(n) {
+    width: auto;
+    padding: 0;
+  }
+
+  .prose tbody td {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    margin-top: 6px;
+  }
+
+  .prose td::before {
+    content: attr(data-label);
+    color: var(--muted);
   }
 
   .compare tr > :nth-child(n),

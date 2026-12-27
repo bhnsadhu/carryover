@@ -201,7 +201,7 @@ export function DeleteAccount() {
       action={deleteAccountAction}
       opener="Delete account"
       title="Delete your account?"
-      explanation="This stops all syncing and erases everything Carryover stored about you. It can't be undone. What should happen to the copies on Google?"
+      explanation="This stops all syncing and erases everything Carryover stored about you. It can’t be undone. What should happen to the copies on Google?"
       busyLabel="Deleting"
     />
   );

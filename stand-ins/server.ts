@@ -264,7 +264,8 @@ export class StandIns {
       const start = Number(url.searchParams.get("$skip") ?? 0);
       const next = new URL(url);
       next.searchParams.set("$skip", String(start + this.pageSize));
-      return json(200, { value: inWindow.slice(start, start + this.pageSize), ...(start + this.pageSize < inWindow.length ? { "@odata.nextLink": next.toString() } : {}) });
+      const value = inWindow.slice(start, start + this.pageSize).map((event) => ({ ...event, subject: shownTitle(event) }));
+      return json(200, { value, ...(start + this.pageSize < inWindow.length ? { "@odata.nextLink": next.toString() } : {}) });
     }
     if (path === "/subscriptions" && method === "POST") {
       const target = new URL(String(body.notificationUrl));
@@ -299,7 +300,7 @@ export class StandIns {
     const choices =
       provider === "google"
         ? [["Allow", allow], ["Allow, but leave the calendar box unticked", redirect({ code: this.issueCode("google", request, GMAIL, "openid email") })], ["Cancel", redirect({ error: "access_denied" })]]
-        : [["Accept", allow], ["My organisation needs to approve this app", redirect({ error: "access_denied", error_description: "AADSTS90094: The grant requires admin permission." })], ["Cancel", redirect({ error: "access_denied", error_subcode: "cancel" })]];
+        : [["Accept", allow], ["My organization needs to approve this app", redirect({ error: "access_denied", error_description: "AADSTS90094: The grant requires admin permission." })], ["Cancel", redirect({ error: "access_denied", error_subcode: "cancel" })]];
     const name = provider === "google" ? "Google" : "Microsoft";
     return json(200, `<!doctype html><title>Stand-in ${name}</title><body style="font:16px system-ui;max-width:32rem;margin:15vh auto;padding:0 1rem"><h1>Stand-in ${name} sign-in</h1><p>This is a local copy for testing. No real account is involved.</p><ul>${choices.map(([label, href]) => `<li style="margin:.75rem 0"><a href="${href}">${label}</a></li>`).join("")}</ul>`);
   }
@@ -329,6 +330,9 @@ function merge(target: Record<string, unknown>, patch: Record<string, unknown>):
   return result;
 }
 
+/** Outlook renames a meeting when it is called off, on both routes. */
+const shownTitle = (event: GraphEvent) => `${event.isCancelled ? "Canceled: " : ""}${event.subject ?? ""}`;
+
 /** Writes events the way Exchange publishes them, with a new timestamp on every download. */
 function toFeed(events: GraphEvent[]): string {
   const compact = (dateTime: string) => dateTime.slice(0, 19).replace(/[-:]/g, "");
@@ -338,7 +342,7 @@ function toFeed(events: GraphEvent[]): string {
     "BEGIN:VEVENT",
     `UID:${event.seriesMasterId ?? event.id}`,
     ...(event.originalStart ? [`RECURRENCE-ID:${compact(event.originalStart)}Z`] : []),
-    `SUMMARY:${escape(`${event.isCancelled ? "Canceled: " : ""}${event.subject ?? ""}`)}`,
+    `SUMMARY:${escape(shownTitle(event))}`,
     ...(event.isAllDay
       ? [`DTSTART;VALUE=DATE:${compact(event.start.dateTime).slice(0, 8)}`, `DTEND;VALUE=DATE:${compact(event.end.dateTime).slice(0, 8)}`]
       : [`DTSTART:${compact(event.start.dateTime)}Z`, `DTEND:${compact(event.end.dateTime)}Z`]),

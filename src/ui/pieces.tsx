@@ -14,7 +14,7 @@ export function Wordmark() {
 }
 
 interface EventBlockProps {
-  /** Ink for what is in Outlook, colour for the copy on Google, bare for a copy that is gone. */
+  /** Ink for what is in Outlook, color for the copy on Google, bare for a copy that is gone. */
   tone: "outlook" | "google" | "gone";
   title: string;
   when: string;

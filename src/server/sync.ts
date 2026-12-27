@@ -343,13 +343,13 @@ async function recordFailure(ctx: Context, source: Source, user: User, error: un
   const wait = Math.min(POLL_INTERVAL * 2 ** Math.min(failures - 1, 6), 6 * HOUR);
   await updateSource(ctx, source.id, { ...clear, failures, lastError: explainFailure(error), nextCheckAt: new Date(now + wait) });
   const lastGood = (source.checkedAt ?? source.createdAt).getTime();
-  if (now - lastGood > WARN_AFTER) await warn(ctx, source, user, "Outlook hasn't synced for a day", "Carryover keeps trying on its own. Open it to see what is wrong.");
+  if (now - lastGood > WARN_AFTER) await warn(ctx, source, user, "Outlook hasn’t synced for a day", "Carryover keeps trying on its own. Open it to see what is wrong.");
   return "failed";
 }
 
 function explainFailure(error: unknown): string {
   if (error instanceof LinkBroken) return `${error.message}. Trying again soon.`;
-  if (error instanceof HttpError && error.isTemporary) return "Outlook or Google didn't answer. Trying again soon.";
+  if (error instanceof HttpError && error.isTemporary) return "Outlook or Google didn’t answer. Trying again soon.";
   return "Something went wrong. Trying again soon.";
 }
 

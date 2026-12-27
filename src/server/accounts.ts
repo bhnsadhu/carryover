@@ -74,20 +74,20 @@ export async function connectLink(ctx: Context, user: User, input: string, repla
     text = await fetchLink(link, ctx.config.extraLinkHosts);
   } catch (error) {
     if (error instanceof LinkBroken) throw new UserError("link_broken", `${error.message}. Check that the calendar is still published, then copy the ICS link again.`);
-    throw new UserError("link_unreachable", "Outlook didn't answer. Wait a minute and try again.");
+    throw new UserError("link_unreachable", "Outlook didn’t answer. Wait a minute and try again.");
   }
   let events;
   try {
     events = readIcs(text, windowFor(ctx.now()), user.timeZone).events;
   } catch {
-    throw new UserError("link_unreadable", "Outlook sent a calendar that couldn't be read. Try publishing it again.");
+    throw new UserError("link_unreadable", "Outlook sent a calendar that couldn’t be read. Try publishing it again.");
   }
 
   const host = new URL(link);
-  // Work and school links carry the organisation's domain in their path.
-  const organisation = decodeURIComponent(host.pathname).match(/\/[^/@]+@([^/]+)\//)?.[1];
+  // Work and school links carry the organization's domain in their path.
+  const organization = decodeURIComponent(host.pathname).match(/\/[^/@]+@([^/]+)\//)?.[1];
   const name = calendarName(text);
-  const label = [name && name !== "Calendar" ? name : null, organisation ?? "calendar link"].filter(Boolean).join(", ");
+  const label = [name && name !== "Calendar" ? name : null, organization ?? "calendar link"].filter(Boolean).join(", ");
   const sourceId = await saveSource(ctx, user, { kind: "link", label, identity: link, secret: link, replaces });
 
   const upcoming = events.filter((event) => event.status === "live" && endOf(event.when) > ctx.now()).sort((a, b) => startOf(a.when) - startOf(b.when));
@@ -101,7 +101,7 @@ export async function connectLink(ctx: Context, user: User, input: string, repla
 }
 
 export async function connectMicrosoft(ctx: Context, user: User, { tokens, account }: { tokens: Tokens; account: { id: string; email: string } }): Promise<string> {
-  if (!tokens.refreshToken) throw new UserError("microsoft_offline", "Microsoft didn't allow lasting access. Try again and accept every permission.");
+  if (!tokens.refreshToken) throw new UserError("microsoft_offline", "Microsoft didn’t allow lasting access. Try again and accept every permission.");
   return saveSource(ctx, user, { kind: "microsoft", label: account.email, identity: account.id, secret: tokens.refreshToken });
 }
 

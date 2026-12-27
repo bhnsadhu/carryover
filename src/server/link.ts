@@ -22,14 +22,14 @@ export function cleanLink(input: string, extraHosts: string[] = []): string {
   try {
     url = new URL(text);
   } catch {
-    throw new UserError("not_a_link", "That doesn't look like a link. Copy the ICS link from Outlook and paste it here.");
+    throw new UserError("not_a_link", "That doesn’t look like a link. Copy the ICS link from Outlook and paste it here.");
   }
   if (!isAllowed(url, extraHosts)) {
-    throw new UserError("not_outlook", "That link isn't from Outlook. It should start with https://outlook.office365.com or https://outlook.live.com.");
+    throw new UserError("not_outlook", "That link isn’t from Outlook. It should start with https://outlook.office365.com or https://outlook.live.com.");
   }
   url.pathname = url.pathname.replace(/\.html$/i, ".ics");
   if (!/\.ics$/i.test(url.pathname)) {
-    throw new UserError("not_ics", "That's an Outlook page, not a published calendar. Look for the ICS link under Publish a calendar.");
+    throw new UserError("not_ics", "That’s an Outlook page, not a published calendar. Look for the ICS link under Publish a calendar.");
   }
   url.hash = "";
   return url.toString();
