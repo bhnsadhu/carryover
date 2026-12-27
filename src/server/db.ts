@@ -5,11 +5,19 @@ export interface Db {
   close(): Promise<void>;
 }
 
+/**
+ * Hosts hand out links that say `sslmode=require`. Today pg reads that as "check the certificate",
+ * but its next version won't, so this asks for the check by name.
+ */
+export function withVerifiedSsl(url: string): string {
+  return url.replace(/([?&]sslmode=)(?:prefer|require|verify-ca)(?=&|$)/, "$1verify-full");
+}
+
 export async function connect(url: string): Promise<Db> {
   if (url.startsWith("pglite:")) return connectLocal(url.slice("pglite:".length));
   const { default: pg } = await import("pg");
   const { attachDatabasePool } = await import("@vercel/functions");
-  const pool = new pg.Pool({ connectionString: url, max: 5, idleTimeoutMillis: 5_000 });
+  const pool = new pg.Pool({ connectionString: withVerifiedSsl(url), max: 5, idleTimeoutMillis: 5_000 });
   pool.on("error", (error) => console.error("Database connection dropped:", error.message));
   attachDatabasePool(pool);
   return {

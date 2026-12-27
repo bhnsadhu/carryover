@@ -24,7 +24,12 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: BLOCKED_BOTS, disallow: "/" },
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/app", "/*?*"] },
+      {
+        userAgent: "*",
+        // The pictures carry a version after a question mark, so the last rule below would hide them from link previews.
+        allow: ["/", "/opengraph-image.png", "/icon.svg", "/apple-icon.png"],
+        disallow: ["/api/", "/app$", "/app/", "/*?*"],
+      },
     ],
     sitemap: `${SITE.url}/sitemap.xml`,
   };
