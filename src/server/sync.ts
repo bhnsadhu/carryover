@@ -1,5 +1,5 @@
 import { looksTheSame } from "../engine/google.ts";
-import { readIcs } from "../engine/ics.ts";
+import { hasTitles, readIcs } from "../engine/ics.ts";
 import { type Plan, type RemovalReason, type Write, addressForDuplicates, googleId, plan } from "../engine/plan.ts";
 import { DAY, HOUR, MINUTE, endOf, startOf, windowFor } from "../engine/time.ts";
 import type { GoogleEventBody, Link, Snapshot, SourceEvent, SyncWindow } from "../engine/types.ts";
@@ -72,10 +72,13 @@ export async function syncSource(ctx: Context, sourceId: string): Promise<Outcom
   return outcome;
 }
 
+/** A dead link still gets a look now and then, because some come back without anyone's help. */
+const isRunning = ({ state, kind }: Source) => state === "active" || (state === "reconnect" && kind === "link");
+
 async function syncOnce(ctx: Context, sourceId: string, deadline: number): Promise<Outcome> {
   const source = await getSource(ctx, sourceId);
   const user = source && (await getUser(ctx, source.userId));
-  if (!source || !user || source.state !== "active" || user.googleState !== "ok") return "stopped";
+  if (!source || !user || !isRunning(source) || user.googleState !== "ok") return "stopped";
   try {
     return await carryOver(ctx, source, user, deadline);
   } catch (error) {
@@ -106,6 +109,9 @@ async function carryOver(ctx: Context, source: Source, user: User, deadline: num
   const calendarId = source.calendarId ?? (await createCalendar(ctx, calendars, source, user));
   const links = await listLinks(ctx, source.id);
   const snapshot = outlook.snapshot();
+  const isTitled = hasTitles(snapshot.events);
+  // Copying that would rename everything on Google to "Busy".
+  if (source.kind === "link" && source.hasTitles && !isTitled && snapshot.events.length > 2) throw new LinkBroken("The link only says when you’re busy now, without any titles");
   const result = plan({
     sourceId: source.id,
     snapshot,
@@ -137,6 +143,7 @@ async function carryOver(ctx: Context, source: Source, user: User, deadline: num
     heldSince: result.held > 0 ? (source.heldSince ?? new Date(now)) : null,
     problems: problems.length ? ctx.vault.seal(JSON.stringify(problems.slice(0, 20)), `source:${source.id}`) : null,
     settled: source.settled || complete,
+    hasTitles: source.hasTitles || isTitled,
     copied,
     duplicates: result.duplicates.length,
     ...(done.written.size || done.removed.size ? { changedAt: new Date(now) } : {}),
@@ -172,7 +179,14 @@ async function readOutlook(ctx: Context, source: Source, user: User, window: Syn
 }
 
 function healthy(ctx: Context, source: Source): SourcePatch {
-  return { checkedAt: new Date(ctx.now()), syncedChanges: source.changes, failures: 0, lastError: null };
+  return {
+    checkedAt: new Date(ctx.now()),
+    syncedChanges: source.changes,
+    failures: 0,
+    lastError: null,
+    // Only then, or a sync that was running when somebody pressed Pause would undo that.
+    ...(source.state === "reconnect" ? { state: "active" } : {}),
+  };
 }
 
 async function afterRead(ctx: Context, source: Source, accessToken: string | null): Promise<SourcePatch> {
@@ -340,15 +354,16 @@ async function recordFailure(ctx: Context, source: Source, user: User, error: un
 
   const failures = source.failures + 1;
   if (error instanceof Disconnected || (error instanceof LinkBroken && failures >= LINK_STRIKES)) {
-    await updateSource(ctx, source.id, { ...clear, state: "reconnect", failures, lastError: error.message });
-    await addActivity(ctx, source.id, [{ ...PLAIN, kind: "disconnected" }]);
+    await updateSource(ctx, source.id, { ...clear, state: "reconnect", failures, lastError: error.message, nextCheckAt: new Date(now + LONGEST_WAIT) });
+    if (source.state === "active") await addActivity(ctx, source.id, [{ ...PLAIN, kind: "disconnected" }]);
     await warn(ctx, source, user, "Outlook stopped syncing", `${error.message}. Open Carryover to reconnect. Your existing copies stay where they are.`);
     return "failed";
   }
 
   console.error("Sync failed", { source: source.id, failures, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) });
   const wait = Math.min(RETRY_AFTER * 2 ** Math.min(failures - 1, 6), LONGEST_WAIT);
-  await updateSource(ctx, source.id, { ...clear, failures, lastError: explainFailure(error), nextCheckAt: new Date(now + wait) });
+  const lastError = source.state === "reconnect" ? source.lastError : explainFailure(error);
+  await updateSource(ctx, source.id, { ...clear, failures, lastError, nextCheckAt: new Date(now + wait) });
   const lastGood = (source.checkedAt ?? source.createdAt).getTime();
   if (now - lastGood > WARN_AFTER) await warn(ctx, source, user, "Outlook hasn’t synced for a day", "Carryover keeps trying on its own. Open it to see what is wrong.");
   return "failed";

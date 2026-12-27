@@ -34,6 +34,7 @@ export interface Source {
   fingerprint: string | null;
   heldSince: Date | null;
   settled: boolean;
+  hasTitles: boolean;
   failures: number;
   lastError: string | null;
   problems: string | null;
@@ -55,7 +56,7 @@ const USER = `id, email, workspace_domain as "workspaceDomain", time_zone as "ti
 const SOURCE = `id, user_id as "userId", kind, label, secret, access_token as "accessToken", access_expires_at as "accessExpiresAt",
   calendar_id as "calendarId", state, skip_duplicates as "skipDuplicates", fallback_reminder as "fallbackReminder",
   changes::int as changes, synced_changes::int as "syncedChanges", verify_at as "verifyAt", next_check_at as "nextCheckAt", fingerprint,
-  held_since as "heldSince", settled, failures, last_error as "lastError", problems, alerted_at as "alertedAt",
+  held_since as "heldSince", settled, has_titles as "hasTitles", failures, last_error as "lastError", problems, alerted_at as "alertedAt",
   subscription_id as "subscriptionId", subscription_expires_at as "subscriptionExpiresAt",
   progress_done as "progressDone", progress_total as "progressTotal", copied, duplicates,
   checked_at as "checkedAt", changed_at as "changedAt", created_at as "createdAt"`;
@@ -87,6 +88,7 @@ const COLUMNS = {
   fingerprint: "fingerprint",
   heldSince: "held_since",
   settled: "settled",
+  hasTitles: "has_titles",
   failures: "failures",
   lastError: "last_error",
   problems: "problems",

@@ -107,7 +107,7 @@ function statusOf(source: Source, health: Health, clock: Clock): { status: strin
   switch (health) {
     case "outlook":
       return source.kind === "link"
-        ? { status: "The calendar link stopped working", detail: "It was unpublished or replaced. Publish the calendar again in Outlook and paste the new link here. Your copies stay where they are." }
+        ? { status: "The calendar link stopped working", detail: `${source.lastError ?? "It was unpublished or replaced"}. Publish the calendar again in Outlook, with “Can view all details”, and paste its link here. Your copies stay where they are. If the old link comes back, syncing carries on by itself.` }
         : { status: "Outlook needs a new sign-in", detail: "Microsoft ended Carryover’s access, often after a password change. Sign in once and it picks up where it stopped. Your copies stay where they are." };
     case "calendar":
       return { status: "Its Google calendar was deleted", detail: "Carryover stopped, in case you meant it. Make a new calendar to carry on, or disconnect this one." };

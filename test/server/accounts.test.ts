@@ -186,7 +186,7 @@ describe("accounts", () => {
 
 test("accepts links the way people paste them, and nothing outside Outlook", () => {
   const good = "https://outlook.office365.com/owa/calendar/abc@school.example/xyz/calendar.ics";
-  for (const typed of [good, `  <${good}> `, good.replace("https", "webcal"), good.replace(".ics", ".html")]) assert.equal(cleanLink(typed), good);
+  for (const typed of [good, `  <${good}> `, good.replace("https", "webcal"), good.replace("https", "http"), good.replace(".ics", ".html")]) assert.equal(cleanLink(typed), good);
   const bad = {
     not_a_link: ["", "hello"],
     not_ics: ["https://outlook.office.com/calendar/view/week"],
@@ -194,7 +194,7 @@ test("accepts links the way people paste them, and nothing outside Outlook", () 
       "https://evil.example/calendar.ics",
       "https://outlook.office365.com.evil.example/calendar.ics",
       "https://outlook.office365.com@evil.example/calendar.ics",
-      "http://outlook.office365.com/calendar.ics",
+      "http://outlook.office365.com:8080/calendar.ics",
       "http://169.254.169.254/latest/calendar.ics",
       "https://outlook.office365.com:8443/calendar.ics",
       "file:///etc/passwd.ics",

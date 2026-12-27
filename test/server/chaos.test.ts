@@ -34,6 +34,8 @@ for (const kind of ["microsoft", "link"] as SourceKind[]) {
       world = await createWorld();
       const roll = dice(seed * 7919);
       world.outside.pageSize = 3 + roll(6);
+      // Without this the test would have to know which events are still too far away for a link.
+      world.outside.reach = Infinity;
       const id = await connect(world, kind);
       for (let step = 0; step < 40; step++) {
         const key = `m${roll(25)}`;

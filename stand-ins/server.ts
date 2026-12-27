@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { GraphEvent } from "../src/engine/graph.ts";
+import { DAY } from "../src/engine/time.ts";
 import { CALENDAR_SCOPE } from "../src/server/google.ts";
 import { panel } from "./panel.ts";
 
@@ -56,6 +57,8 @@ const GOOGLE: Person = { sub: "google-1", email: "sam@example.com", hd: "example
 const SCHOOL: Person = { sub: "ms-1", email: "sam@school.example" };
 
 const json = (status: number, body?: unknown): Reply => ({ status, body });
+/** How Outlook says no to a calendar link: never with the status itself, always by way of this page. */
+const outlookError = (status: number): Reply => ({ status: 302, headers: { location: `/owa/auth/errorFE.aspx?httpCode=${status}` } });
 const googleError = (status: number, reason: string) => json(status, { error: { code: status, message: reason, errors: [{ reason }] } });
 
 export class StandIns {
@@ -69,6 +72,11 @@ export class StandIns {
   /** Replaces the published calendar with this exact text. */
   feed: string | null = null;
   published = true;
+  /** Off when the calendar is published for free and busy times only. */
+  showsTitles = true;
+  /** A published calendar leaves out whatever is further away than this. */
+  reach = 183 * DAY;
+  now: () => number = Date.now;
   pageSize = 250;
   origin = "";
   /** Where Carryover itself runs, for the link on the control panel. */
@@ -151,7 +159,7 @@ export class StandIns {
     if (fault && --fault.times <= 0) this.#faults.splice(this.#faults.indexOf(fault), 1);
 
     let reply: Reply;
-    if (fault && !fault.afterwards) reply = json(fault.status, fault.body);
+    if (fault && !fault.afterwards) reply = path.startsWith("/owa/") ? outlookError(fault.status) : json(fault.status, fault.body);
     else {
       reply = await this.#route(request, url, raw).catch((error): Reply => json(500, { error: { message: String(error) } }));
       if (fault) reply = json(fault.status, fault.body);
@@ -167,6 +175,7 @@ export class StandIns {
     const controls = await panel(this, method, path, new URLSearchParams(raw));
     if (controls) return controls;
     if (path.startsWith("/owa/calendar/")) return this.#publishedCalendar();
+    if (path.startsWith("/owa/auth/")) return { status: 417 };
     if (path === "/google/auth" || path === "/microsoft/authorize") return this.#consentPage(path.startsWith("/google") ? "google" : "microsoft", query);
     if (path === "/google/token" || path === "/microsoft/token") return this.#token(path.startsWith("/google") ? "google" : "microsoft", new URLSearchParams(raw));
     if (path === "/google/revoke") {
@@ -265,7 +274,7 @@ export class StandIns {
   async #graph(method: string, path: string, url: URL, body: Record<string, unknown>): Promise<Reply> {
     if (path === "/me/calendarView") {
       const [from, to] = [Date.parse(url.searchParams.get("startDateTime")!), Date.parse(url.searchParams.get("endDateTime")!)];
-      const inWindow = [...this.outlook.values()].filter((event) => Date.parse(`${event.start.dateTime.slice(0, 19)}Z`) < to && Date.parse(`${event.end.dateTime.slice(0, 19)}Z`) > from);
+      const inWindow = [...this.outlook.values()].filter((event) => instant(event.start.dateTime) < to && instant(event.end.dateTime) > from);
       const start = Number(url.searchParams.get("$skip") ?? 0);
       const next = new URL(url);
       next.searchParams.set("$skip", String(start + this.pageSize));
@@ -290,8 +299,9 @@ export class StandIns {
   }
 
   #publishedCalendar(): Reply {
-    if (!this.published) return json(404, "<html>Not found</html>");
-    return { status: 200, body: this.feed ?? toFeed([...this.outlook.values()]), headers: { "content-type": "text/calendar" } };
+    if (!this.published) return outlookError(404);
+    const near = [...this.outlook.values()].filter(({ start }) => instant(start.dateTime) < this.now() + this.reach);
+    return { status: 200, body: this.feed ?? toFeed(near, this.showsTitles), headers: { "content-type": "text/calendar" } };
   }
 
   #consentPage(provider: "google" | "microsoft", query: URLSearchParams): Reply {
@@ -311,6 +321,8 @@ export class StandIns {
   }
 }
 
+/** Outlook's own events are stored in UTC, without saying so. */
+const instant = (dateTime: string) => Date.parse(`${dateTime.slice(0, 19)}Z`);
 const moment = (time: StoredEvent["start"]) => Date.parse(time.date ? `${time.date}T00:00:00Z` : (time.dateTime ?? ""));
 
 /** The checks Google makes that a mapping mistake would trip over. */
@@ -338,24 +350,38 @@ function merge(target: Record<string, unknown>, patch: Record<string, unknown>):
 /** Outlook renames a meeting when it is called off, on both routes. */
 const shownTitle = (event: GraphEvent) => `${event.isCancelled ? "Canceled: " : ""}${event.subject ?? ""}`;
 
-/** Writes events the way Exchange publishes them, with a new timestamp on every download. */
-function toFeed(events: GraphEvent[]): string {
-  const compact = (dateTime: string) => dateTime.slice(0, 19).replace(/[-:]/g, "");
-  const now = compact(new Date().toISOString());
+const schoolClock = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Chicago", dateStyle: "short", timeStyle: "medium" });
+
+/**
+ * Writes events the way Exchange publishes them, with a new timestamp on every download. Times are in
+ * the school's zone under its Windows name, and like some of the real files this one never says what
+ * that name means.
+ */
+function toFeed(events: GraphEvent[], showsTitles: boolean): string {
+  const compact = (dateTime: string) => dateTime.slice(0, 19).replace(/[-:]/g, "").replace(" ", "T");
+  const local = (at: number) => `;TZID=Central Standard Time:${compact(schoolClock.format(at))}`;
+  const day = (dateTime: string) => `;VALUE=DATE:${compact(dateTime).slice(0, 8)}`;
   const escape = (text: string) => text.replace(/([\\;,])/g, "\\$1").replace(/\n/g, "\\n");
-  const blocks = events.map((event) => [
-    "BEGIN:VEVENT",
-    `UID:${event.seriesMasterId ?? event.id}`,
-    ...(event.originalStart ? [`RECURRENCE-ID:${compact(event.originalStart)}Z`] : []),
-    `SUMMARY:${escape(shownTitle(event))}`,
-    ...(event.isAllDay
-      ? [`DTSTART;VALUE=DATE:${compact(event.start.dateTime).slice(0, 8)}`, `DTEND;VALUE=DATE:${compact(event.end.dateTime).slice(0, 8)}`]
-      : [`DTSTART:${compact(event.start.dateTime)}Z`, `DTEND:${compact(event.end.dateTime)}Z`]),
-    `DTSTAMP:${now}Z`,
-    ...(event.location?.displayName ? [`LOCATION:${escape(event.location.displayName)}`] : []),
-    ...(event.body?.content ? [`DESCRIPTION:${escape(event.body.content)}`] : []),
-    `X-MICROSOFT-CDO-BUSYSTATUS:${event.isCancelled ? "FREE" : (event.showAs ?? "busy").toUpperCase()}`,
-    "END:VEVENT",
-  ]);
+  const blocks = events.map((event) => {
+    const status = event.isCancelled ? "free" : (event.showAs ?? "busy");
+    const busyWord = { free: "Free", tentative: "Tentative", oof: "Away" }[status] ?? "Busy";
+    return [
+      "BEGIN:VEVENT",
+      ...(showsTitles && event.body?.content ? [`DESCRIPTION:${escape(event.body.content)}`] : []),
+      `UID:${event.seriesMasterId ?? event.id}`,
+      ...(event.originalStart ? [`RECURRENCE-ID${local(Date.parse(event.originalStart))}`] : []),
+      `SUMMARY:${escape(showsTitles ? shownTitle(event) : busyWord)}`,
+      `DTSTART${event.isAllDay ? day(event.start.dateTime) : local(instant(event.start.dateTime))}`,
+      `DTEND${event.isAllDay ? day(event.end.dateTime) : local(instant(event.end.dateTime))}`,
+      "CLASS:PUBLIC",
+      `DTSTAMP:${compact(new Date().toISOString())}Z`,
+      `TRANSP:${status === "free" ? "TRANSPARENT" : "OPAQUE"}`,
+      "STATUS:CONFIRMED",
+      `LOCATION:${escape((showsTitles && event.location?.displayName) || "")}`,
+      `X-MICROSOFT-CDO-BUSYSTATUS:${status.toUpperCase()}`,
+      `X-MICROSOFT-CDO-ALLDAYEVENT:${event.isAllDay ? "TRUE" : "FALSE"}`,
+      "END:VEVENT",
+    ];
+  });
   return ["BEGIN:VCALENDAR", "METHOD:PUBLISH", "PRODID:Microsoft Exchange Server 2010", "VERSION:2.0", "X-WR-CALNAME:Calendar", ...blocks.flat(), "END:VCALENDAR", ""].join("\r\n");
 }

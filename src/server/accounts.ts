@@ -1,4 +1,4 @@
-import { readIcs } from "../engine/ics.ts";
+import { hasTitles, readIcs } from "../engine/ics.ts";
 import { DAY, MINUTE, endOf, isTimeZone, startOf, windowFor } from "../engine/time.ts";
 import type { Context } from "./context.ts";
 import { randomToken, sha256 } from "./crypto.ts";
@@ -100,7 +100,7 @@ export async function connectLink(ctx: Context, user: User, input: string, repla
     sourceId,
     upcoming: upcoming.length,
     next: next && { title: next.title, startsAt: startOf(next.when), allDay: next.when.allDay },
-    availabilityOnly: upcoming.length > 2 && upcoming.every(({ title }) => /^(busy|free|tentative|away|working elsewhere)$/i.test(title)),
+    availabilityOnly: upcoming.length > 2 && !hasTitles(upcoming),
   };
 }
 
@@ -127,9 +127,10 @@ async function saveSource(ctx: Context, user: User, { kind, label, identity, sec
   const id = known?.id ?? crypto.randomUUID();
   const sealed = vault.seal(secret, `source:${id}`);
   if (known) {
-    // Same row and same Google calendar, so reconnecting picks up where it stopped.
+    // Same row and same Google calendar, so reconnecting picks up where it stopped. Whoever pastes a link
+    // without titles has been told so, and it then counts as good enough.
     await db.query(
-      `update sources set secret = $2, label = $3, identity = $4, access_token = null, access_expires_at = null, failures = 0, last_error = null,
+      `update sources set secret = $2, label = $3, identity = $4, access_token = null, access_expires_at = null, failures = 0, last_error = null, has_titles = false,
          state = case when state = 'calendar_missing' then state else 'active' end, changes = changes + 1, next_check_at = $5 where id = $1`,
       [id, sealed, label, fingerprint, new Date(ctx.now())],
     );

@@ -32,6 +32,9 @@ export async function panel(outside: StandIns, method: string, path: string, for
     case "/panel/publish":
       outside.published = !outside.published;
       break;
+    case "/panel/detail":
+      outside.showsTitles = !outside.showsTitles;
+      break;
     case "/panel/delete-calendar":
       outside.calendars.clear();
       break;
@@ -67,7 +70,7 @@ function page(outside: StandIns): string {
 <style>body{font:15px/1.5 system-ui;margin:32px auto;max-width:1200px;padding:0 20px;color:#0a0a0a}main{display:grid;grid-template-columns:3fr 2fr;gap:40px}table{width:100%;border-collapse:collapse}td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;white-space:nowrap}.buttons,.row{display:flex;gap:6px;flex-wrap:wrap}form{display:inline-flex;gap:6px}button,input{font:inherit;padding:3px 9px}h2{margin:0 0 8px}code{background:#f2f2f2;padding:2px 6px;overflow-wrap:anywhere}</style>
 <h1>Pretend Outlook and Google</h1>
 <p>Nothing here is real. Carryover runs at <a href="${escape(outside.appUrl)}">${escape(outside.appUrl)}</a> and talks to these two instead of to Microsoft and Google. For the link route, paste <code>${escape(outside.link)}</code></p>
-<div class="row">${button("revoke", "End Google access", { provider: "google" })}${button("revoke", "End Microsoft access", { provider: "microsoft" })}${button("publish", outside.published ? "Unpublish the link" : "Publish the link again")}${button("delete-calendar", "Delete the Google calendar")}</div>
+<div class="row">${button("revoke", "End Google access", { provider: "google" })}${button("revoke", "End Microsoft access", { provider: "microsoft" })}${button("publish", outside.published ? "Unpublish the link" : "Publish the link again")}${button("detail", outside.showsTitles ? "Publish busy times only" : "Publish all details again")}${button("delete-calendar", "Delete the Google calendar")}</div>
 <main><section><h2>In Outlook (${outside.outlook.size})</h2><form method="post" action="/panel/add"><input name="title" placeholder="New invite" aria-label="Title"><button>Send invite</button></form><table>${inOutlook.join("")}</table></section>
 <section><h2>On Google (${outside.copies().length})</h2><table>${onGoogle.join("") || "<tr><td>Nothing yet</td></tr>"}</table></section></main></html>`;
 }

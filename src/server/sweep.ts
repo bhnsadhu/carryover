@@ -6,13 +6,14 @@ const PARALLEL = 4;
 const STOP_STARTING_AFTER = 200_000;
 const KEEP_ACTIVITY = 30 * DAY;
 
-/** The scheduled check. Picks up everything that is due, was missed, or failed last time. */
+/** The scheduled check. Picks up everything that is due, was missed, or failed last time, dead links included. */
 export async function sweep(ctx: Context): Promise<Partial<Record<Outcome, number>>> {
   const now = new Date(ctx.now());
   const due = await ctx.db.query<{ id: string }>(
     `select s.id from sources s join users u on u.id = s.user_id
-     where s.state = 'active' and u.google_state = 'ok'
-       and (s.next_check_at <= $1 or (s.changes > s.synced_changes and s.failures = 0))
+     where u.google_state = 'ok'
+       and ((s.state = 'active' and (s.next_check_at <= $1 or (s.changes > s.synced_changes and s.failures = 0)))
+         or (s.state = 'reconnect' and s.kind = 'link' and s.next_check_at <= $1))
        and (s.lease_until is null or s.lease_until < $1)
      order by s.next_check_at limit 200`,
     [now],

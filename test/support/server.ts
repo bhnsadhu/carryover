@@ -47,6 +47,7 @@ export async function createWorld({ appUrl = "http://localhost:3000" } = {}): Pr
   const outside = new StandIns();
   const [origin, db] = await Promise.all([outside.start(), freshDatabase()]);
   let clock = Date.now();
+  outside.now = () => clock;
   const config: Config = {
     appUrl,
     secret: "test-secret-test-secret-test-secret-test",

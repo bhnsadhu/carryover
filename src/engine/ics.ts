@@ -1,6 +1,12 @@
 import ICAL from "ical.js";
 import { DAY, addDays, allDay, isTimeZone, overlaps, timed, wallClockToInstant } from "./time.ts";
 import { CALLED_OFF, type Snapshot, type SourceEvent, type SyncWindow, type Unreadable, type When } from "./types.ts";
+import { WINDOWS_ZONES } from "./windows-zones.ts";
+
+/** What Outlook writes in place of a title when a calendar is published for free and busy times only. */
+const BUSY_WORD = /^(busy|free|tentative|away|working elsewhere)$/i;
+
+export const hasTitles = (events: SourceEvent[]): boolean => events.some(({ title }) => !BUSY_WORD.test(title));
 
 /** Enough for a daily event that started 65 years ago. Stops a hostile rule from looping. */
 const MAX_REPEATS = 24_000;
@@ -16,19 +22,59 @@ export function readIcs(text: string, window: SyncWindow, floatingZone: string):
   if (!/^BEGIN:VCALENDAR/i.test(trimmed)) throw new Error("That link did not return a calendar");
   if (!/END:VCALENDAR$/i.test(trimmed)) throw new Error("The calendar arrived incomplete");
 
-  const parsed = ICAL.parse(trimmed) as unknown[];
-  const roots = (typeof parsed[0] === "string" ? [parsed] : parsed) as ConstructorParameters<typeof ICAL.Component>[0][];
-
   const snapshot: Snapshot = { events: [], unreadable: [] };
-  for (const jcal of roots) {
+  for (const calendar of parse(tidy(trimmed), snapshot.unreadable)) {
     const byMeeting = new Map<string, ICAL.Component[]>();
-    for (const component of new ICAL.Component(jcal).getAllSubcomponents("vevent")) {
+    for (const component of calendar.getAllSubcomponents("vevent")) {
       const uid = textOf(component, "uid") ?? `${textOf(component, "summary")}@${component.getFirstPropertyValue("dtstart")}`;
       byMeeting.set(uid, [...(byMeeting.get(uid) ?? []), component]);
     }
     for (const [uid, components] of byMeeting) readMeeting(uid, components, window, floatingZone, snapshot);
   }
   return snapshot;
+}
+
+/** Joins folded lines again and drops whatever is no property at all, such as a stray line break in somebody's notes. */
+function tidy(text: string): string {
+  const lines = text.replace(/\r?\n[ \t]/g, "").split(/\r?\n/);
+  return lines.filter((line) => /^[\w-]+[;:]/.test(line)).map(quoteZone).join("\r\n");
+}
+
+/** A zone called "(UTC+00:00) London" or "tzone://Microsoft/Utc" has a colon in it, which ends the name early unless there are quotes. */
+function quoteZone(line: string): string {
+  const value = line.lastIndexOf(":");
+  const needsQuotes = /^(DTSTART|DTEND|RECURRENCE-ID|EXDATE|RDATE);/i.test(line) && line.indexOf(":") < value && !line.includes('"');
+  return needsQuotes ? line.slice(0, value).replace(/TZID=([^;]*)/i, 'TZID="$1"') + line.slice(value) : line;
+}
+
+const REASON = "Outlook wrote this event in a form Carryover could not read";
+
+/** One event with a mistake in it can make the whole file unreadable. Then each event is tried by itself, and only the bad ones are left out. */
+function parse(text: string, unreadable: Unreadable[]): ICAL.Component[] {
+  try {
+    return calendarsIn(text);
+  } catch (error) {
+    const sound = text.replace(/^BEGIN:VEVENT\r\n[\s\S]*?^END:VEVENT\r\n/gim, (event) => {
+      try {
+        calendarsIn(`BEGIN:VCALENDAR\r\n${event}END:VCALENDAR`);
+        return event;
+      } catch {
+        const valueOf = (name: string) => event.match(new RegExp(`^${name}(?:;[^:]*)?:(.+)$`, "im"))?.[1]?.replace(/\\([\\,;])/g, "$1").trim();
+        const group = valueOf("UID");
+        // Without its id, nobody could tell which copies on Google have to stay.
+        if (!group) throw error;
+        unreadable.push({ group, title: valueOf("SUMMARY") ?? null, reason: REASON });
+        return "";
+      }
+    });
+    return calendarsIn(sound);
+  }
+}
+
+function calendarsIn(text: string): ICAL.Component[] {
+  const parsed = ICAL.parse(text) as unknown[];
+  const roots = (typeof parsed[0] === "string" ? [parsed] : parsed) as ConstructorParameters<typeof ICAL.Component>[0][];
+  return roots.map((jcal) => new ICAL.Component(jcal));
 }
 
 function readMeeting(uid: string, components: ICAL.Component[], window: SyncWindow, zone: string, into: Snapshot): void {
@@ -71,7 +117,7 @@ function readMeeting(uid: string, components: ICAL.Component[], window: SyncWind
       found.push(readComponent(uid, key, component, whenFrom(component, zone)));
     }
   } catch (error) {
-    const reason = error instanceof CannotRead ? error.message : "Outlook wrote this event in a form Carryover could not read";
+    const reason = error instanceof CannotRead ? error.message : REASON;
     into.unreadable.push({ group: uid, title: components[0] ? textOf(components[0], "summary") : null, reason } satisfies Unreadable);
     return;
   }
@@ -164,11 +210,12 @@ function instantOf(time: ICAL.Time, component: ICAL.Component, property: string,
   if (time.isDate) return wallClock;
   if (time.zone && time.zone !== ICAL.Timezone.localTimezone) return time.toUnixTime() * 1000;
 
-  // ical.js quietly treats a zone it can't find as local time, which would move the meeting.
+  // ical.js quietly treats a zone the file doesn't define as local time, which would move the meeting.
   const written = component.getFirstProperty(property)?.getFirstParameter("tzid");
-  const named = written && /^tzone:\/\/Microsoft\/Utc$/i.test(written) ? "UTC" : written;
-  if (named && !isTimeZone(named)) throw new CannotRead(`It uses a time zone Carryover doesn’t know (${named})`);
-  return wallClockToInstant(wallClock, named || floatingZone);
+  if (!written) return wallClockToInstant(wallClock, floatingZone);
+  const zone = /^tzone:\/\/Microsoft\/Utc$/i.test(written) ? "UTC" : (WINDOWS_ZONES[written] ?? written);
+  if (!isTimeZone(zone)) throw new CannotRead(`It uses a time zone Carryover doesn’t know (${written})`);
+  return wallClockToInstant(wallClock, zone);
 }
 
 function dateOf(time: ICAL.Time): string {

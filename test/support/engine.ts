@@ -113,6 +113,23 @@ export function outlookFeed(...events: string[]): string {
 }
 
 export function vevent(lines: Record<string, string>): string {
-  const all = { UID: "uid-1", SUMMARY: "Seminar", DTSTAMP: "20261019T080000Z", CLASS: "PUBLIC", STATUS: "CONFIRMED", "X-MICROSOFT-CDO-BUSYSTATUS": "BUSY", ...lines };
+  const all = {
+    UID: "uid-1",
+    SUMMARY: "Seminar",
+    CLASS: "PUBLIC",
+    PRIORITY: "5",
+    DTSTAMP: "20261019T080000Z",
+    TRANSP: "OPAQUE",
+    STATUS: "CONFIRMED",
+    SEQUENCE: "0",
+    LOCATION: "",
+    "X-MICROSOFT-CDO-APPT-SEQUENCE": "0",
+    "X-MICROSOFT-CDO-BUSYSTATUS": "BUSY",
+    "X-MICROSOFT-CDO-INTENDEDSTATUS": "BUSY",
+    "X-MICROSOFT-CDO-ALLDAYEVENT": "FALSE",
+    "X-MICROSOFT-CDO-INSTTYPE": "0",
+    "X-MICROSOFT-DISALLOW-COUNTER": "FALSE",
+    ...lines,
+  };
   return ["BEGIN:VEVENT", ...Object.entries(all).map(([name, value]) => `${name}:${value}`), "END:VEVENT"].join("\r\n");
 }
