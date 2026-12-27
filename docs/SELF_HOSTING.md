@@ -35,7 +35,7 @@ While you add the permissions, the console says which ones Google considers sens
 
 ## 3. Microsoft sign-in (optional)
 
-Without this, people connect with a published calendar link, which works for every kind of Outlook account. The sign-in adds quicker updates, reminders and a way to spot invites that Google already has.
+Without this, people connect with a published calendar link, which works for every kind of Outlook account. The sign-in adds quicker updates, reminders, a full year ahead instead of about six months, and a way to spot invites that Google already has.
 
 1. At [entra.microsoft.com](https://entra.microsoft.com), open **App registrations** and register an app for **any organizational directory and personal Microsoft accounts**. This needs a directory of your own. Students can get one through [Azure for Students](https://azure.microsoft.com/free/students/) without a card.
 2. Add `APP_URL/api/microsoft/callback` as a redirect address of the type **Web**.
@@ -57,6 +57,12 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/sweep"
 ## 5. Try it
 
 Open `APP_URL/app`, sign in, and connect a calendar. Then move an event in Outlook and press **Check now**.
+
+To see what a published calendar holds before you connect it, run this. It reads the link the way the sync does, and writes nothing:
+
+```bash
+npm run read-link -- "https://outlook.office365.com/owa/calendar/…/calendar.ics"
+```
 
 To use real accounts on your own computer, copy `.env.example` to `.env.local`. Set `APP_URL=http://localhost:3000` and `DATABASE_URL=pglite:.data/local`, which needs no database server, and add `http://localhost:3000/api/google/callback` as a second redirect address at Google. Then:
 

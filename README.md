@@ -18,7 +18,7 @@ Google can subscribe to a published Outlook calendar, but a change [can take 24 
 
 1. **Sign in with Google.** Carryover gets your email address and the calendars it makes itself. Google keeps the ones you already have closed to it.
 2. **Point it at Outlook.** Publish your calendar in Outlook and paste the link, which needs nobody's approval. Where the Microsoft sign-in is switched on, that works too, and brings changes in sooner.
-3. **Let the first copy run.** A week back and a year ahead, soonest first, with repeating classes, time zones, places, notes and join links.
+3. **Let the first copy run.** Soonest first, as far ahead as Outlook's link goes, with repeating classes, time zones, places, notes and join links.
 4. **Forget about it.** Moves, new names and cancellations follow by themselves. If Outlook or Google ends the connection, you hear about it.
 
 ![The dashboard with sample data. "Google is up to date", 118 events copied. A coffee moved from 4:00 to 5:00 PM is shown side by side in Outlook and on Google, above a list of what changed: one event moved, two removed with the reason, one added, and 119 copied the first time.](docs/screenshots/dashboard.png)
@@ -27,7 +27,7 @@ Google can subscribe to a published Outlook calendar, but a change [can take 24 
 
 | Decision | Trade-off |
 | --- | --- |
-| **Two ways into Outlook:** a published calendar link, or a Microsoft sign-in | By default, Microsoft makes [an administrator approve](https://mc.merill.net/message/MC1163922) any app that reads a school or work calendar. A link needs nobody. But it has to be checked every 15 minutes or so, and it leaves out reminders and guest lists. |
+| **Two ways into Outlook:** a published calendar link, or a Microsoft sign-in | By default, Microsoft makes [an administrator approve](https://mc.merill.net/message/MC1163922) any app that reads a school or work calendar. A link needs nobody. But it has to be checked every 15 minutes or so, it usually ends after six months, and it leaves out reminders and guest lists. |
 | **A calendar of its own on Google** | The narrowest Google permission that allows writing only covers calendars an app made, so your own events stay out of reach. The cost is one more calendar in your list. |
 | **Outlook to Google only** | Two directions would need write access to a school account, and rules for who wins. Invites only get missed in one direction. A copy you edit on Google is put back within a day, except for its color. |
 | **Guest lists are never copied** | Google would email every guest an invitation. The copy says who sent the invite, but not who else is coming. |
@@ -69,6 +69,14 @@ An empty or cut-off answer says that everything is gone, and a trusting sync wou
 
 An empty calendar therefore removes **0** copies at first sight. Real cancellations still go through right away ([sync-suite.ts](test/support/sync-suite.ts)).
 
+### Real calendar links don't follow the book
+
+The first version read published calendars the way the standard describes them. Some real ones name a time zone and [never define it](https://gist.github.com/florisvanvugt/b6ef1c67f98c20944ec3c9ebd7da76d4), and that version would have left out every event in them. Errors come as a detour to one page with the real status hidden in its address, so less than two hours of trouble at Microsoft would have passed for a deleted calendar.
+
+Now Carryover knows the **142** names that Windows has [for time zones](src/engine/windows-zones.ts). If a mistake spoils a whole file, it goes [event by event](src/engine/ics.ts) and leaves out only the bad ones. A dead link still gets a look every six hours, so syncing [carries on by itself](test/server/outages.test.ts) if it comes back.
+
+As a check, it read four calendars that universities publish from Outlook. All **150** dates match a separate calculation that shares no code with it. `npm run read-link` tries it on any published calendar, without an account.
+
 ### The free schedule doesn't promise a time
 
 On Vercel's free plan, each run may [start at any moment](https://vercel.com/docs/schedules/concepts) in its 15-minute window. The first rule skipped any link checked less than 14 minutes before, which sounds safe. In a simulation of two million runs with random start times, it threw away **34%** of them. A 5-minute rule brought the average time between checks from **22.8 minutes** to **15.9**.
@@ -81,13 +89,13 @@ Reading a 500-event calendar takes 9 ms of CPU, and almost every check finds not
 
 ## Results
 
-- **127 tests** pass in about 6 seconds, and run on GitHub after [every push](https://github.com/bhnsadhu/carryover/actions). The server tests talk over HTTP to a [pretend Google and Outlook](stand-ins/server.ts) that refuse, lose replies and end access on command, with a real Postgres in memory.
+- **135 tests** pass in about 6 seconds, and run on GitHub after [every push](https://github.com/bhnsadhu/carryover/actions). The server tests talk over HTTP to a [pretend Google and Outlook](stand-ins/server.ts) that refuse, lose replies and end access on command, with a real Postgres in memory.
 - **One suite of 15** runs twice, once for each way into Outlook: moves, cancellations, two syncs at once, an expired key, a Google calendar that somebody deleted.
 - **12 random runs** mix 40 edits, failures and lost records each, and only pass if Google ends up equal to Outlook, event by event.
 - **100 / 100 / 100** in Lighthouse for accessibility, best practices and SEO on the live homepage, on phone and desktop. The signed-in dashboard also gets **100** for accessibility.
 - **208 KB** is the whole homepage, engine included. Its largest text is there after **1.1 s** on a desktop and **1.7 s** on a simulated phone with 1.6 Mbps and a quarter of the CPU. Nothing shifts while it loads (CLS **0**).
 
-**Not measured yet:** no real calendar has gone through it. The pretend Google and Outlook were written from the official documentation, so the first real account may still bring surprises. It is also unknown how soon Outlook itself puts a change into a published link, which decides whether 15 minutes holds up.
+**Not measured yet:** nobody's own calendar has gone all the way through. Published links are tested on real ones, but Google and the Microsoft sign-in have only been pretend ones, written from the official documentation, so the first real account may still bring surprises. It is also unknown how soon a change shows up in a link. Outlook writes the file fresh for every request, which is a good sign, but nobody has timed it.
 
 ## How it was built
 
@@ -116,7 +124,7 @@ This needs Node 24 and nothing else.
 ```bash
 npm install
 npm run try         # the whole product on localhost:3000, with a pretend Google and Outlook
-npm test            # 127 tests, no account or database needed
+npm test            # 135 tests, no account or database needed
 npm run typecheck   # silent when all is well
 npm run build       # production build, updates the database first if there is one
 ```
@@ -143,6 +151,7 @@ db/migrations/  the database, in plain SQL
 Known limits:
 
 - **Sign-in isn't open on the live site yet.** It needs an app registration at Google. The demo and `npm run try` show everything until then.
+- **A link ends after about six months.** That is what [Microsoft's support says](https://learn.microsoft.com/en-gb/answers/questions/1531591/how-to-view-published-shared-calendar-more-than-6), and an administrator can change it. Later events get copied once they are near enough. The Microsoft sign-in reads a year.
 - **A link can't tell who was invited.** If somebody also invited your Gmail address, you see that event twice. The Microsoft sign-in spots it.
 - **Google to Outlook doesn't exist.** What you add on Google stays there.
 
