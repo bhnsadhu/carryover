@@ -1,0 +1,407 @@
+/* The product's own interface. The dashboard is made of these pieces, and so are the crops of it on the homepage. */
+[data-ui] {
+  --line: #e4e4e4;
+  --rule: #efefef;
+  --control: #bdbdbd;
+
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+[data-ui] h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+[data-ui] .soft {
+  color: var(--muted);
+}
+
+[data-ui] .panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+/* Buttons */
+[data-ui] .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--paper);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 180ms ease, transform 140ms var(--ease-out);
+}
+
+[data-ui] .btn:hover {
+  background: var(--surface);
+}
+
+[data-ui] .btn:active {
+  transform: scale(0.98);
+}
+
+[data-ui] .btn-primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+[data-ui] .btn-primary:hover {
+  background: #333333;
+}
+
+[data-ui] .btn-quiet {
+  padding: 0 6px;
+  border-color: transparent;
+  background: none;
+}
+
+[data-ui] .btn-danger {
+  color: var(--danger);
+}
+
+[data-ui] .btn:disabled {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: default;
+}
+
+/* Fields */
+[data-ui] label {
+  font-weight: 600;
+}
+
+[data-ui] input[type="text"],
+[data-ui] select {
+  min-height: 38px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background-color: var(--paper);
+}
+
+[data-ui] input[type="text"] {
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+[data-ui] select {
+  padding: 0 8px;
+}
+
+[data-ui] [aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+[data-ui] .form-problem {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+[data-ui] .form-problem:empty {
+  display: none;
+}
+
+[data-ui] .link-form {
+  display: grid;
+  gap: 8px;
+}
+
+[data-ui] .link-field {
+  display: flex;
+  gap: 8px;
+}
+
+[data-ui] .switch {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: #8a8a8a;
+  transition: background-color 180ms ease;
+}
+
+[data-ui] .switch::before {
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  content: "";
+  transition: transform 240ms var(--ease-out);
+}
+
+[data-ui] .switch[aria-checked="true"] {
+  background: var(--ink);
+}
+
+[data-ui] .switch[aria-checked="true"]::before {
+  transform: translateX(16px);
+}
+
+/* Last change: the invite and its copy */
+[data-ui] .latest-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+[data-ui] .latest-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+[data-ui] .latest figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-ui] .latest figcaption {
+  color: var(--muted);
+}
+
+[data-ui] .latest .event {
+  min-height: 72px;
+  font-size: 1rem;
+}
+
+/* What changed */
+[data-ui] .feed {
+  display: grid;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+[data-ui] .feed h3 {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+[data-ui] .feed-row {
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+[data-ui] .feed li:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+[data-ui] .feed-at,
+[data-ui] .feed-when s {
+  color: var(--muted);
+}
+
+[data-ui] .feed-at,
+[data-ui] .feed-when {
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ui] .feed b {
+  font-weight: 600;
+}
+
+[data-ui] .feed-when {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+[data-ui] .feed-row[data-gone] .feed-when {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+[data-ui] .empty {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+/* One connected calendar */
+[data-ui] .source {
+  display: grid;
+  gap: 14px;
+}
+
+[data-ui] .source-head p {
+  overflow-wrap: anywhere;
+}
+
+[data-ui] .source-status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+
+[data-ui] .source-status i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--copy);
+}
+
+[data-ui] .source-status[data-health="paused"] i,
+[data-ui] .source-status[data-health="waiting"] i {
+  background: #8a8a8a;
+}
+
+[data-ui] .source-status[data-health="outlook"] i,
+[data-ui] .source-status[data-health="calendar"] i {
+  background: var(--danger);
+}
+
+[data-ui] .source-status + .source-detail {
+  margin-top: -8px;
+}
+
+[data-ui] .facts {
+  display: grid;
+  gap: 6px;
+}
+
+[data-ui] .facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+[data-ui] .facts dt {
+  flex: none;
+  color: var(--muted);
+}
+
+[data-ui] .facts dd {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+[data-ui] .progress {
+  display: grid;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-ui] progress {
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--surface);
+  appearance: none;
+  overflow: hidden;
+}
+
+[data-ui] progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+
+[data-ui] progress::-webkit-progress-value {
+  background: var(--copy);
+  transition: inline-size 600ms var(--ease-out);
+}
+
+[data-ui] progress::-moz-progress-bar {
+  background: var(--copy);
+}
+
+[data-ui] .setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+[data-ui] .setting select {
+  flex: none;
+}
+
+[data-ui] .source-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+[data-ui] .source-buttons .link-form {
+  flex: 1 1 100%;
+}
+
+[data-ui] .source-buttons .link-form + .btn-quiet {
+  margin: 0 -7px;
+}
+
+[data-ui] .steps {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.2em;
+  list-style: decimal;
+}
+
+[data-ui] .steps li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+  [data-ui] .btn,
+  [data-ui] input[type="text"],
+  [data-ui] select {
+    min-height: 44px;
+  }
+
+  /* Phones zoom in on fields with smaller type. */
+  [data-ui] input[type="text"],
+  [data-ui] select {
+    font-size: 1rem;
+  }
+
+  [data-ui] .link-field {
+    flex-direction: column;
+  }
+
+  [data-ui] .latest .event {
+    padding: 0.6em 0.75em;
+  }
+
+  [data-ui] .latest .event-when {
+    white-space: normal;
+  }
+
+  [data-ui] .feed-row {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+  }
+
+  [data-ui] .feed-when {
+    grid-column: 2;
+    justify-items: start;
+    text-align: left;
+  }
+}

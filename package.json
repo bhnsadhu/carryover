@@ -10,8 +10,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/migrate.ts && next build",
     "start": "next start",
+    "try": "node stand-ins/run.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-force-exit \"test/**/*.test.ts\""
   },

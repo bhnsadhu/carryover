@@ -304,6 +304,13 @@ function describe(result: Plan, done: Done, repairs: Write[], wasHeld: boolean):
     if (done.removed.has(link.id)) add(REMOVED_AS[reason], link.group, event, link.start, null, event?.title ?? done.titles.get(link.group) ?? null);
   }
 
+  // A new reminder setting touches every event at once. One line says that better than fifty.
+  const updated = [...entries].filter(([, { kind }]) => kind === "updated");
+  if (updated.length > 5) {
+    for (const [key] of updated) entries.delete(key);
+    entries.set("refreshed", { ...PLAIN, kind: "refreshed", count: updated.reduce((sum, [, { count }]) => sum + count, 0) });
+  }
+
   const list = [...entries.values()].sort((a, b) => (b.startsAt ?? 0) - (a.startsAt ?? 0)).slice(-50);
   return result.held && !wasHeld ? [...list, { ...PLAIN, kind: "held", count: result.held }] : list;
 }

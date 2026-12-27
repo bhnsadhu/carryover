@@ -1,0 +1,226 @@
+.app {
+  min-height: 100svh;
+  background: #f5f5f5;
+}
+
+.app-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 18px 20px 0;
+}
+
+.app-bar a {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.app-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.app-bar-end .soft {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-main {
+  display: grid;
+  gap: 16px;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 44px 20px 72px;
+}
+
+.app-narrow {
+  max-width: 560px;
+}
+
+.app-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 12px;
+}
+
+.app h1 {
+  font: 800 2rem/1 var(--font-display), sans-serif;
+  text-transform: uppercase;
+}
+
+.app-title p {
+  max-width: 68ch;
+  margin-top: 8px;
+}
+
+/* 1140 - 2 x 20 = 1100 = 684 + 16 + 400 */
+.app-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 16px;
+  align-items: start;
+}
+
+.app-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.app .latest {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.app .notice {
+  padding: 14px 20px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.app .notice p {
+  max-width: 80ch;
+}
+
+.app .more summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app .more ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.app .add .connect {
+  margin-top: 16px;
+}
+
+.app .add .connect .panel {
+  padding: 16px 0 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.connect {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.connect .panel,
+.sign-in,
+.account {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+
+.connect .panel > *,
+.sign-in > * {
+  max-width: 62ch;
+}
+
+.connect .link-form {
+  width: 100%;
+}
+
+.account p {
+  margin-top: -10px;
+}
+
+.account .btn {
+  margin: -6px -7px -8px;
+}
+
+.sign-in {
+  padding: 28px;
+}
+
+.sign-in dl {
+  display: grid;
+  gap: 12px;
+}
+
+.sign-in dt {
+  font-weight: 600;
+}
+
+.app dialog {
+  width: min(460px, calc(100vw - 40px));
+  padding: 24px;
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.24);
+}
+
+.app dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.app dialog h2 {
+  overflow-wrap: anywhere;
+}
+
+.app dialog p {
+  margin-top: 8px;
+}
+
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dialog-buttons + .form-problem {
+  margin-top: 12px;
+}
+
+@media (max-width: 60rem) {
+  .app-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .app-bar,
+  .app-main {
+    padding-inline: 16px;
+  }
+
+  .app-main {
+    padding-top: 32px;
+  }
+
+  .app-title {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-title .btn {
+    width: 100%;
+  }
+
+  .app h1 {
+    font-size: 1.75rem;
+  }
+
+  .app .panel,
+  .app .latest {
+    padding: 16px;
+  }
+}

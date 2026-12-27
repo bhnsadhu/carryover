@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
-import { DAY } from "../../src/engine/time.ts";
-import { changeSettings, connectLink, deleteAccount, disconnect, endSession, ownSource, pause, resume, sessionUser, signIn, startSession } from "../../src/server/accounts.ts";
+import { DAY, MINUTE } from "../../src/engine/time.ts";
+import { changeSettings, checkNow, connectLink, deleteAccount, disconnect, endSession, ownSource, pause, resume, sessionUser, signIn, startSession } from "../../src/server/accounts.ts";
 import { loadConfig } from "../../src/server/config.ts";
 import { Vault } from "../../src/server/crypto.ts";
 import { UserError } from "../../src/server/errors.ts";
 import { cleanLink } from "../../src/server/link.ts";
-import { getSource, getUser, listSources } from "../../src/server/store.ts";
+import { getSource, getUser, listActivity, listSources } from "../../src/server/store.ts";
 import { nextWakingMoment, syncSource } from "../../src/server/sync.ts";
 import { type World, connect, createWorld, invite, signInWithGoogle, silenceExpectedErrors } from "../support/server.ts";
 
@@ -89,12 +89,41 @@ describe("accounts", () => {
     assert.equal(world.outside.copies().length, 3);
   });
 
+  test("Check now looks at Google too, and a double press is one check", async () => {
+    const id = await connect(world, "link");
+    await syncSource(world.ctx, id);
+    assert.deepEqual(await checkNow(world.ctx, world.user), [], "it was only just checked");
+    world.outside.copies()[0]!.status = "cancelled";
+    world.later(MINUTE);
+    assert.deepEqual(await checkNow(world.ctx, world.user), [id]);
+    assert.equal(await syncSource(world.ctx, id), "synced");
+    assert.equal(world.outside.copies().length, 2, "the deleted copy is back without waiting a day");
+
+    world.outside.calendars.clear();
+    world.later(MINUTE);
+    await checkNow(world.ctx, world.user);
+    assert.equal(await syncSource(world.ctx, id), "stopped");
+    assert.equal((await getSource(world.ctx, id))!.state, "calendar_missing");
+    world.later(MINUTE);
+    assert.deepEqual(await checkNow(world.ctx, world.user), [], "it waits to be told what to do");
+  });
+
   test("a new reminder time reaches the copies that are already there", async () => {
     const id = await connect(world, "link");
     await syncSource(world.ctx, id);
     await changeSettings(world.ctx, (await getSource(world.ctx, id))!, { skipDuplicates: true, fallbackReminder: 30 });
     assert.equal(await syncSource(world.ctx, id), "synced");
     assert.deepEqual(world.outside.copies()[0]!.reminders, { useDefault: false, overrides: [{ method: "popup", minutes: 30 }] });
+  });
+
+  test("a setting that touches everything is one line in the list of changes", async () => {
+    for (let day = 3; day < 11; day++) invite(world, `m${day}`, day);
+    const id = await connect(world, "link");
+    await syncSource(world.ctx, id);
+    await changeSettings(world.ctx, (await getSource(world.ctx, id))!, { skipDuplicates: true, fallbackReminder: 30 });
+    await syncSource(world.ctx, id);
+    const lines = await listActivity(world.ctx, world.user.id, 50);
+    assert.deepEqual(lines.map(({ kind, count }) => [kind, count]), [["refreshed", 10], ["first", 10]]);
   });
 
   test("invites that also went to your Gmail are skipped until you turn that off", async () => {

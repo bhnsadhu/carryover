@@ -1,0 +1,169 @@
+/* Ink is Outlook. Colour is Google. Nothing else on the site is coloured. */
+:root {
+  --ground: #ffffff;
+  --surface: #f2f2f2;
+  --ink: #0a0a0a;
+  --paper: #ffffff;
+  --muted: #5a5a5a;
+  --danger: #b3261e;
+  /* Tangerine, one of Google Calendar's own event colours. */
+  --copy: #f4511e;
+
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2.5rem, 1.1rem + 4.7vw, 5.25rem);
+
+  --margin: clamp(1.25rem, 2vw, 1.75rem);
+  --radius: 4px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-exit: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: var(--step-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.07em;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+::selection {
+  background: var(--copy);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The name breaks like a word at the end of a line, and an event fills what is left. */
+.wordmark {
+  display: inline-grid;
+  font: 800 1.5rem/0.84 var(--font-display), sans-serif;
+  text-transform: uppercase;
+}
+
+.wordmark span {
+  display: flex;
+  gap: 0.08em;
+}
+
+.wordmark i {
+  flex: 1;
+  height: 0.72em;
+  margin-top: 0.06em;
+  background: var(--copy);
+}
+
+/* An event the way a calendar draws one: a filled block with a title and a time. */
+.event {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 0.9em;
+  border-radius: var(--radius);
+  line-height: 1.25;
+}
+
+.event[data-tone="outlook"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.event[data-tone="google"] {
+  background: var(--copy);
+  color: var(--ink);
+}
+
+.event[data-tone="gone"] {
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.event-title,
+.event-when {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-title {
+  font-weight: 600;
+}
+
+.event-when {
+  font-variant-numeric: tabular-nums;
+}

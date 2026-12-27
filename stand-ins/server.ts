@@ -3,6 +3,7 @@ import { type IncomingMessage, type Server, type ServerResponse, createServer } 
 import type { AddressInfo } from "node:net";
 import type { GraphEvent } from "../src/engine/graph.ts";
 import { CALENDAR_SCOPE } from "../src/server/google.ts";
+import { panel } from "./panel.ts";
 
 /**
  * Local stand-ins for Google, Microsoft and Outlook. They follow the real services' rules
@@ -68,6 +69,8 @@ export class StandIns {
   published = true;
   pageSize = 250;
   origin = "";
+  /** Where Carryover itself runs, for the link on the control panel. */
+  appUrl = "";
 
   readonly #codes = new Map<string, Code>();
   readonly #access = new Map<string, "google" | "microsoft">();
@@ -158,6 +161,8 @@ export class StandIns {
   async #route(request: IncomingMessage, url: URL, raw: string): Promise<Reply> {
     const { pathname: path, searchParams: query } = url;
     const method = request.method ?? "GET";
+    const controls = await panel(this, method, path, new URLSearchParams(raw));
+    if (controls) return controls;
     if (path.startsWith("/owa/calendar/")) return this.#publishedCalendar();
     if (path === "/google/auth" || path === "/microsoft/authorize") return this.#consentPage(path.startsWith("/google") ? "google" : "microsoft", query);
     if (path === "/google/token" || path === "/microsoft/token") return this.#token(path.startsWith("/google") ? "google" : "microsoft", new URLSearchParams(raw));

@@ -1,5 +1,5 @@
 import { readIcs } from "../engine/ics.ts";
-import { DAY, endOf, isTimeZone, startOf, windowFor } from "../engine/time.ts";
+import { DAY, MINUTE, endOf, isTimeZone, startOf, windowFor } from "../engine/time.ts";
 import type { Context } from "./context.ts";
 import { randomToken, sha256 } from "./crypto.ts";
 import { UserError } from "./errors.ts";
@@ -165,6 +165,21 @@ export async function recreateCalendar(ctx: Context, source: Source): Promise<vo
   await ctx.db.query("delete from links where source_id = $1", [source.id]);
   await updateSource(ctx, source.id, { state: "active", calendarId: null, fingerprint: null, settled: false, heldSince: null, alertedAt: null, lastError: null, failures: 0 });
   await wake(ctx, source.id);
+}
+
+/**
+ * Someone pressed the button, so look at both sides: Outlook for changes, and Google for copies
+ * that were edited or deleted there. Answers which calendars now need a sync.
+ */
+export async function checkNow(ctx: Context, user: User): Promise<string[]> {
+  const at = ctx.now();
+  const rows = await ctx.db.query<{ id: string }>(
+    // A double press shouldn't cost a second trip to Outlook.
+    `update sources set changes = changes + 1, verify_at = $2
+     where user_id = $1 and state = 'active' and (failures > 0 or checked_at is null or checked_at < $3) returning id`,
+    [user.id, new Date(at), new Date(at - MINUTE / 6)],
+  );
+  return rows.map(({ id }) => id);
 }
 
 async function wake({ db, now }: Context, sourceId: string): Promise<void> {

@@ -167,7 +167,7 @@ export async function deleteLinks({ db }: Context, sourceId: string, ids: string
   if (ids.length) await db.query("delete from links where source_id = $1 and id in (select jsonb_array_elements_text($2::jsonb))", [sourceId, JSON.stringify(ids)]);
 }
 
-export type ActivityKind = "first" | "added" | "moved" | "updated" | "cancelled" | "declined" | "removed" | "duplicate" | "restored" | "held" | "disconnected" | "reconnected";
+export type ActivityKind = "first" | "added" | "moved" | "updated" | "refreshed" | "cancelled" | "declined" | "removed" | "duplicate" | "restored" | "held" | "disconnected" | "reconnected";
 
 export interface ActivityEntry {
   kind: ActivityKind;
