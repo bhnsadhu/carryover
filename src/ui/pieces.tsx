@@ -140,8 +140,12 @@ export function SourceSummary({ source, email }: { source: SourceView; email: st
       {source.progress && <Progress {...source.progress} label="Events copied so far" />}
       <dl className="facts">
         <div>
-          <dt>Copied, a year ahead</dt>
+          <dt>Events copied</dt>
           <dd>{source.copied.toLocaleString("en-US")}</dd>
+        </div>
+        <div>
+          <dt>Looks ahead</dt>
+          <dd>{source.kind === "microsoft" ? "A year" : "Usually six months"}</dd>
         </div>
         {source.spotsDuplicates && (
           <div>

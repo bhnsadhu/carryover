@@ -13,7 +13,7 @@ interface Limit {
 const LIMITS: Limit[] = [
   {
     sentence: "Reads your Outlook calendar",
-    why: "Titles, times, places and notes, from a week back to a year ahead. It can’t change anything there.",
+    why: "Titles, times, places and notes, from a week back to a year ahead at most. It can’t change anything there.",
     answer: "Without this there is nothing to carry over.",
     side: "outlook",
   },

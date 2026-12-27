@@ -34,8 +34,8 @@ export default function Privacy() {
         <ul>
           <li>From Google: your email address, your account ID, whether the account belongs to an organization, and the calendars that Carryover made. Google keeps your other calendars closed to it.</li>
           <li>
-            From Outlook: events from a week back to a year ahead, with their title, time, place, notes, organizer, join link and reminder, and whether you accepted. With the Microsoft sign-in it also
-            looks for your Google address on the guest list, so it can leave out an invite you already have. It never stores guest lists.
+            From Outlook: events from a week back to a year ahead at most, with their title, time, place, notes, organizer, join link and reminder, and whether you accepted. A calendar link also holds
+            older events, which it skips. With the Microsoft sign-in it looks for your Google address on the guest list, so it can leave out an invite you already have. It never stores guest lists.
           </li>
           <li>From your browser: your time zone.</li>
         </ul>

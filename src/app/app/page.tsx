@@ -133,6 +133,7 @@ function Connect() {
       <section className="panel" aria-labelledby="connect-link">
         <h2 id="connect-link">{hasMicrosoft() ? "Paste a calendar link" : "Paste your Outlook calendar link"}</h2>
         <p>Works without anyone’s approval, for school, work and personal accounts. Checked about every 15 minutes.</p>
+        <p>A link usually holds the next six months. Whatever is further away gets copied by itself once it is near enough.</p>
         <ol className="steps">
           <li>
             Open Outlook in a browser (
@@ -148,6 +149,7 @@ function Connect() {
           <li>Under Publish a calendar, pick your calendar and “Can view all details”, then press Publish.</li>
           <li>Copy the ICS link, not the HTML one, and paste it here.</li>
         </ol>
+        <p className="soft">If Publish a calendar isn’t there, your school or company has turned it off, and only its IT department can change that.</p>
         <LinkForm />
       </section>
     </div>

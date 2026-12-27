@@ -38,6 +38,7 @@ function Comparison() {
       link: "About every 15 minutes",
       signedIn: "When Microsoft reports them",
     },
+    ...(both ? [{ what: "How far ahead", google: "Usually six months", link: "Usually six months", signedIn: "A year" }] : []),
     { what: "You need", google: "A published calendar link", link: "The same link", signedIn: "One sign-in" },
     { what: "An invite that also went to your Gmail", google: "Shows twice", link: "Shows twice", signedIn: "Shows once" },
     { what: "Your school or company can stop it by", google: "Turning off publishing", link: "Turning off publishing", signedIn: "Not allowing apps" },
@@ -89,6 +90,7 @@ const FAILURES: [what: string, does: string, you: string][] = [
   ["The clocks change", "Keeps a weekly 9:00 at 9:00", "Nothing"],
   ["You delete a copy by mistake", "Puts it back within a day", "Nothing"],
   ["Carryover itself stops halfway", "Starts over and lands on the same copies instead of making a second set", "Nothing"],
+  ["Outlook stops sharing your titles", "Keeps the copies as they were, and says so on your Google calendar", "Publish all details again"],
   ["Outlook ends the connection", "Puts a warning on your Google calendar, with a pop-up", "Reconnect once"],
 ];
 
@@ -133,6 +135,13 @@ const QUESTIONS: [question: string, answer: string | { signIn: string; linkOnly:
       signIn:
         "If somebody also invited your Gmail address, Google already has that event and Carryover leaves it out. This works with the Microsoft sign-in. A calendar link doesn’t say who was invited, so there you would see both.",
       linkOnly: "Only if somebody also invited your Gmail address. A calendar link doesn’t say who was invited, so Carryover can’t tell that Google already has that event.",
+    },
+  ],
+  [
+    "How far ahead does it copy?",
+    {
+      signIn: "A year with the Microsoft sign-in. A calendar link usually goes six months ahead, and whatever is further away gets copied by itself once it is near enough.",
+      linkOnly: "As far as Outlook’s link goes, which is usually six months. Whatever is further away gets copied by itself once it is near enough.",
     },
   ],
   [

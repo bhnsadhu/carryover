@@ -8,6 +8,8 @@ interface Stage {
   name: string;
   clause: string;
   text: string;
+  /** Said instead where people can also sign in to Microsoft. */
+  withSignIn?: string;
   /** Describes the picture beside it. */
   alt: string;
   picture: ReactNode;
@@ -31,6 +33,7 @@ const STAGES: Stage[] = [
     name: "Connect",
     clause: "Then point it at Outlook",
     text: "Publish your calendar in Outlook and paste its link. Nobody at your school or company has to approve that.",
+    withSignIn: "Sign in to Microsoft, or paste a calendar link if your school or company doesn’t allow apps. Nobody has to approve a link.",
     alt: "The field for an Outlook calendar link, filled in",
     picture: (
       <div className="panel sign-in">
@@ -49,8 +52,9 @@ const STAGES: Stage[] = [
   },
   {
     name: "First copy",
-    clause: "Next, a year is copied",
-    text: "A week back and a year ahead, soonest first. Repeating classes, time zones, places, notes and join links all come along.",
+    clause: "Next, the first copy runs",
+    text: "Soonest first, as far ahead as Outlook’s link goes, usually six months. Repeating classes, time zones, places, notes and join links all come along.",
+    withSignIn: "Soonest first: a year ahead, or as far as the link goes, usually six months. Repeating classes, time zones, places, notes and join links all come along.",
     alt: "A connected calendar during its first copy, 74 of 119 events done",
     picture: (
       <div className="panel source">
@@ -72,8 +76,6 @@ const STAGES: Stage[] = [
   },
 ];
 
-const EITHER_WAY = "Sign in to Microsoft, or paste a calendar link if your school or company doesn’t allow apps. Nobody has to approve a link.";
-
 const LAST = STAGES.length - 1;
 
 /** One slider that runs from the Outlook side of the screen to the Google side. */
@@ -85,11 +87,11 @@ export function Stages({ hasMicrosoft }: { hasMicrosoft: boolean }) {
         How it works
       </h2>
       <ol className="stages-list">
-        {STAGES.map(({ name, clause, text, alt, picture }, index) => (
+        {STAGES.map(({ name, clause, text, withSignIn, alt, picture }, index) => (
           <li key={name} data-current={index === current || undefined}>
             <div className="stage-words">
               <h3>{clause}</h3>
-              <p>{hasMicrosoft && name === "Connect" ? EITHER_WAY : text}</p>
+              <p>{(hasMicrosoft && withSignIn) || text}</p>
             </div>
             <div className="stage-picture">
               <div className="ui" role="img" aria-label={alt} data-ui>
