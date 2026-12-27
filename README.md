@@ -69,11 +69,11 @@ An empty or cut-off answer says that everything is gone, and a trusting sync wou
 
 An empty calendar therefore removes **0** copies at first sight. Real cancellations still go through right away ([sync-suite.ts](test/support/sync-suite.ts)).
 
-### The free schedule doesn't keep time
+### The free schedule doesn't promise a time
 
-Each run starts at a random moment in its 15-minute window. The first rule skipped any link checked less than 14 minutes before, which sounds safe and threw away **34%** of the runs. A 5-minute rule brought the average time between checks from **22.8 minutes** to **15.9**, in a simulation of two million runs.
+On Vercel's free plan, each run may [start at any moment](https://vercel.com/docs/schedules/concepts) in its 15-minute window. The first rule skipped any link checked less than 14 minutes before, which sounds safe. In a simulation of two million runs with random start times, it threw away **34%** of them. A 5-minute rule brought the average time between checks from **22.8 minutes** to **15.9**.
 
-The dashboard only promises times that this schedule can keep ([sync.ts](src/server/sync.ts), [view.ts](src/web/view.ts)).
+The dashboard only promises times that such a schedule can keep ([sync.ts](src/server/sync.ts), [view.ts](src/web/view.ts)).
 
 ### Every calendar, every 15 minutes, on four free CPU hours a month
 
@@ -95,7 +95,7 @@ Reading a 500-event calendar takes 9 ms of CPU, and almost every check finds not
 2. **A server against stand-ins.** Accounts, sign-ins, retries and scheduled checks, built against a Google and an Outlook that could be told to fail. The random runs were part of it from the start.
 3. **Dashboard and trial.** Connecting, settings, a list of what changed, and one command that runs the whole product without an account anywhere.
 4. **A homepage that works.** The headline became the demo: change the invite on its first line, and the engine carries the copy over to the second.
-5. **Going live.** Production showed what tests hadn't: the schedule's random start times, and a robots file that hid the site's own share image. People who arrive inside another app, where Google refuses sign-ins, now get a link to copy.
+5. **Going live.** Real hosting asked for changes that no test had: a schedule that may start at any moment in its window, and a robots file that hid the site's own share image. People who arrive inside another app, where Google refuses sign-ins, now get a link to copy.
 
 ## Tech stack
 
