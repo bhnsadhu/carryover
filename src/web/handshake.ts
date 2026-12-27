@@ -46,9 +46,9 @@ export async function finishHandshake(ctx: Context, provider: Handshake["provide
   }
 }
 
-/** Sent as written, so a relative path lands on whatever address the visitor is using. */
+/** Sent as written, so a relative path lands on whatever address the visitor is using. Never kept, since it is part of one sign-in. */
 export function goTo(location: string): Response {
-  return new Response(null, { status: 303, headers: { location } });
+  return new Response(null, { status: 303, headers: { location, "cache-control": "no-store" } });
 }
 
 export const goToNotice = (code: NoticeCode) => goTo(`/app?notice=${code}`);

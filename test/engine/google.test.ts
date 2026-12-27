@@ -57,5 +57,6 @@ test("notices when someone edits a copy, but not when Google reformats a time", 
   const onGoogle = { summary: "Design review", location: "Room 4", start: { dateTime: "2026-10-22T10:00:00-05:00" }, end: { dateTime: "2026-10-22T11:00:00-05:00" } };
   assert.equal(looksTheSame(body, onGoogle), true);
   assert.equal(looksTheSame(body, { ...onGoogle, summary: "Renamed" }), false);
+  assert.equal(looksTheSame({ ...body, location: "Room 4 \n Main  Hall" }, { ...onGoogle, location: "Room 4 Main Hall" }), true, "Google may tidy up spaces");
   assert.equal(looksTheSame(body, { ...onGoogle, start: { dateTime: "2026-10-22T09:00:00-05:00" } }), false);
 });

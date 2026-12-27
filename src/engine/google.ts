@@ -79,9 +79,11 @@ export interface VisibleEvent {
 
 export function looksTheSame(body: GoogleEventBody, onGoogle: VisibleEvent): boolean {
   const moment = (time: VisibleEvent["start"]) => time?.date ?? (time?.dateTime ? Date.parse(time.dateTime) : null);
+  // If Google tidies up spaces or line breaks, that isn't an edit. Taken for one, it would be put back every day.
+  const words = (text = "") => text.replace(/\s+/g, " ").trim();
   return (
-    body.summary === (onGoogle.summary ?? "") &&
-    body.location === (onGoogle.location ?? "") &&
+    words(body.summary) === words(onGoogle.summary) &&
+    words(body.location) === words(onGoogle.location) &&
     moment(body.start) === moment(onGoogle.start) &&
     moment(body.end) === moment(onGoogle.end)
   );
