@@ -122,15 +122,13 @@
 }
 
 .connect .panel,
-.sign-in,
 .account {
   display: grid;
   gap: 14px;
   justify-items: start;
 }
 
-.connect .panel > *,
-.sign-in > * {
+.connect .panel > * {
   max-width: 62ch;
 }
 
@@ -144,19 +142,6 @@
 
 .account .btn {
   margin: -6px -7px -8px;
-}
-
-.sign-in {
-  padding: 28px;
-}
-
-.sign-in dl {
-  display: grid;
-  gap: 12px;
-}
-
-.sign-in dt {
-  font-weight: 600;
 }
 
 .app dialog {

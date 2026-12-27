@@ -33,6 +33,22 @@ export function EventBlock({ tone, title, when, before, isOver = false }: EventB
   );
 }
 
+/** What Google asks a new visitor to allow, in plain words. */
+export function Permissions() {
+  return (
+    <dl className="permissions">
+      <div>
+        <dt>Your email address</dt>
+        <dd>So Carryover knows whose calendar it is looking after.</dd>
+      </div>
+      <div>
+        <dt>Calendars it makes itself</dt>
+        <dd>It makes one called Outlook and writes there. Your own calendars stay out of its reach. If Google shows a box to tick, tick it.</dd>
+      </div>
+    </dl>
+  );
+}
+
 /** The newest change, as the pair of blocks it is: the invite in Outlook and its copy on Google. */
 export function Latest({ change }: { change: LatestChange }) {
   const { title, when, before, gone, isOver, at } = change;

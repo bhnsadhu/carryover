@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Feed, Latest, SourceSummary, Wordmark } from "../../ui/pieces.tsx";
+import { Feed, Latest, Permissions, SourceSummary, Wordmark } from "../../ui/pieces.tsx";
 import { GoogleLink } from "../../ui/time-zone.tsx";
 import type { DashboardView } from "../../ui/types.ts";
 import { getContext, hasMicrosoft, isReady } from "../../web/context.ts";
@@ -164,16 +164,7 @@ function SignedOut({ notice }: { notice: Notice }) {
         <section className="panel sign-in">
           <h1>Sign in with Google</h1>
           <p>Use the Google account whose calendar should get your Outlook events. Google will ask you to allow two things:</p>
-          <dl>
-            <div>
-              <dt>Your email address</dt>
-              <dd>So Carryover knows whose calendar it is looking after.</dd>
-            </div>
-            <div>
-              <dt>Calendars it makes itself</dt>
-              <dd>It makes one called Outlook and writes there. Your own calendars stay out of its reach. If Google shows a box to tick, tick it.</dd>
-            </div>
-          </dl>
+          <Permissions />
           {isReady() && <GoogleLink className="btn btn-primary">Continue with Google</GoogleLink>}
         </section>
       </main>

@@ -25,6 +25,23 @@
   background: var(--paper);
 }
 
+/* Sign-in */
+[data-ui] .sign-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  justify-items: start;
+}
+
+[data-ui] .permissions {
+  display: grid;
+  gap: 12px;
+}
+
+[data-ui] .permissions dt {
+  font-weight: 600;
+}
+
 /* Buttons */
 [data-ui] .btn {
   display: inline-flex;
@@ -114,7 +131,12 @@
 
 [data-ui] .link-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
+}
+
+[data-ui] .sign-in .link-form {
+  justify-self: stretch;
 }
 
 [data-ui] .link-field {
