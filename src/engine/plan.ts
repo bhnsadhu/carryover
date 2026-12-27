@@ -35,7 +35,8 @@ export interface Plan {
   forget: string[];
   /** Live events left out because the invite also went to the Google address. */
   duplicates: SourceEvent[];
-  unchanged: number;
+  /** Copies that already match Outlook. */
+  unchanged: Write[];
   /** Copies that would be removed if this snapshot is to be believed. Zero when nothing is held. */
   held: number;
 }
@@ -84,7 +85,10 @@ export function plan(input: PlanInput): Plan {
     });
   }
 
-  const writes = [...wanted.values()].filter((write) => write.previous?.hash !== write.hash);
+  const writes: Write[] = [];
+  const unchanged: Write[] = [];
+  for (const write of wanted.values()) (write.previous?.hash === write.hash ? unchanged : writes).push(write);
+
   const unreadable = new Set(snapshot.unreadable.map(({ group }) => groupId(group, hash)));
   const removals: Removal[] = [];
   const gone: Removal[] = [];
@@ -109,7 +113,7 @@ export function plan(input: PlanInput): Plan {
     removals: hold ? removals : [...removals, ...gone],
     forget,
     duplicates: [...unwanted.values()].filter(({ reason }) => reason === "duplicate").map(({ event }) => event),
-    unchanged: wanted.size - writes.length,
+    unchanged,
     held: hold ? gone.length : 0,
   };
 }

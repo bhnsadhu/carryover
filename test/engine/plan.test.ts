@@ -16,7 +16,7 @@ test("copies once, then has nothing left to do", () => {
   const first = planFor(many(5));
   assert.equal(first.writes.length, 5);
   const second = planFor(many(5), apply(first));
-  assert.deepEqual([second.writes.length, second.removals.length, second.unchanged], [0, 0, 5]);
+  assert.deepEqual([second.writes.length, second.removals.length, second.unchanged.length], [0, 0, 5]);
 });
 
 test("a moved meeting updates its copy instead of making a new one", () => {
