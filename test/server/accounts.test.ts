@@ -27,7 +27,7 @@ describe("accounts", () => {
   });
 
   test("signing in again keeps the account, and keeps lasting access when Google doesn't resend it", async () => {
-    const profile = { sub: "google-1", email: "sam.lee@gmail.com", workspaceDomain: null };
+    const profile = { sub: "google-1", email: "s.lee@gmail.com", workspaceDomain: null };
     const tokens = { accessToken: "a", expiresAt: world.ctx.now() + 1000, refreshToken: null, scopes: ["https://www.googleapis.com/auth/calendar.app.created"], idToken: null };
     assert.equal(await signIn(world.ctx, { tokens, profile }, null), world.user.id);
     const user = (await getUser(world.ctx, world.user.id))!;
@@ -127,7 +127,7 @@ describe("accounts", () => {
   });
 
   test("invites that also went to your Gmail are skipped until you turn that off", async () => {
-    invite(world, "m3", 3, { attendees: [{ emailAddress: { address: "samlee@gmail.com" } }] });
+    invite(world, "m3", 3, { attendees: [{ emailAddress: { address: "slee@gmail.com" } }] });
     const id = await connect(world, "microsoft");
     await syncSource(world.ctx, id);
     assert.equal(world.outside.copies().length, 2);

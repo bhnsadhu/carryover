@@ -52,7 +52,7 @@ interface Person {
   hd?: string;
 }
 
-export const GMAIL: Person = { sub: "google-1", email: "sam.lee@gmail.com" };
+export const GMAIL: Person = { sub: "google-1", email: "s.lee@gmail.com" };
 export const SCHOOL: Person = { sub: "ms-1", email: "sam@school.example" };
 
 const json = (status: number, body?: unknown): Reply => ({ status, body });

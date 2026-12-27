@@ -1,4 +1,4 @@
-import { span, toGoogleEvent } from "./google.ts";
+import { toGoogleEvent } from "./google.ts";
 import { DAY } from "./time.ts";
 import type { GoogleEventBody, Hash, Link, Snapshot, SourceEvent, SyncWindow } from "./types.ts";
 

@@ -2,7 +2,8 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { connect, migrate } from "../src/server/db.ts";
+import { connect } from "../src/server/db.ts";
+import { migrate } from "../src/server/migrate.ts";
 import { fillCalendar } from "./school-year.ts";
 import { StandIns } from "./server.ts";
 

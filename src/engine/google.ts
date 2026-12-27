@@ -1,4 +1,3 @@
-import { endOf, startOf } from "./time.ts";
 import type { GoogleEventBody, SourceEvent } from "./types.ts";
 
 /** Google cuts descriptions at 8,192 characters. This leaves room for the lines around the notes. */
@@ -86,8 +85,4 @@ export function looksTheSame(body: GoogleEventBody, onGoogle: VisibleEvent): boo
     moment(body.start) === moment(onGoogle.start) &&
     moment(body.end) === moment(onGoogle.end)
   );
-}
-
-export function span(event: SourceEvent): { start: number; end: number } {
-  return { start: startOf(event.when), end: endOf(event.when) };
 }

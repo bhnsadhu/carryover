@@ -1,4 +1,5 @@
-import { connect, migrate } from "../src/server/db.ts";
+import { connect } from "../src/server/db.ts";
+import { migrate } from "../src/server/migrate.ts";
 
 const url = process.env.DATABASE_URL;
 if (!url) {

@@ -71,14 +71,14 @@ test("keeps the copy of an event that has become unreadable", () => {
 });
 
 test("skips invites that also went to your Gmail, however it was typed", () => {
-  const invite = sourceEvent({ people: ["priya@example.com", "sam.lee+cal@gmail.com"] });
-  const { writes, duplicates } = planFor([invite], [], { googleAddress: "samlee@gmail.com" });
+  const invite = sourceEvent({ people: ["priya@example.com", "s.lee+cal@gmail.com"] });
+  const { writes, duplicates } = planFor([invite], [], { googleAddress: "slee@gmail.com" });
   assert.deepEqual([writes.length, duplicates.length], [0, 1]);
 });
 
 test("removes the copy if your Gmail is added to the invite later", () => {
-  const links = apply(planFor([sourceEvent()], [], { googleAddress: "samlee@gmail.com" }));
-  const { removals } = planFor([sourceEvent({ people: ["samlee@gmail.com"] })], links, { googleAddress: "samlee@gmail.com" });
+  const links = apply(planFor([sourceEvent()], [], { googleAddress: "slee@gmail.com" }));
+  const { removals } = planFor([sourceEvent({ people: ["slee@gmail.com"] })], links, { googleAddress: "slee@gmail.com" });
   assert.equal(removals[0]!.reason, "duplicate");
 });
 
@@ -93,7 +93,7 @@ test("only checks for duplicates when the Google address has its own inbox", () 
 });
 
 test("Gmail spellings of one inbox match, other domains keep their dots", () => {
-  assert.equal(canonicalAddress("Sam.Lee+x@googlemail.com"), "samlee@gmail.com");
+  assert.equal(canonicalAddress("S.Lee+x@googlemail.com"), "slee@gmail.com");
   assert.equal(canonicalAddress("Sam.Lee+x@studio.example"), "sam.lee@studio.example");
 });
 

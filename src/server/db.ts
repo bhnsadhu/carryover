@@ -1,6 +1,3 @@
-import { readFile, readdir } from "node:fs/promises";
-import { join } from "node:path";
-
 export interface Db {
   query<Row = Record<string, unknown>>(text: string, params?: unknown[]): Promise<Row[]>;
   /** Runs several statements at once, with no parameters. Only used by migrations. */
@@ -32,16 +29,4 @@ export async function connectLocal(directory = ""): Promise<Db> {
     script: async (text) => void (await lite.exec(text)),
     close: () => lite.close(),
   };
-}
-
-export async function migrate(db: Db, directory = join(process.cwd(), "db/migrations")): Promise<string[]> {
-  await db.script("create table if not exists migrations (name text primary key, applied_at timestamptz not null default now())");
-  const applied = new Set((await db.query<{ name: string }>("select name from migrations")).map(({ name }) => name));
-  const pending = (await readdir(directory)).filter((name) => name.endsWith(".sql") && !applied.has(name)).sort();
-  for (const name of pending) {
-    const sql = await readFile(join(directory, name), "utf8");
-    // One transaction per file, so a failed migration leaves nothing behind.
-    await db.script(`begin;\n${sql}\ninsert into migrations (name) values ('${name.replaceAll("'", "''")}');\ncommit;`);
-  }
-  return pending;
 }
