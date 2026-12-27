@@ -89,13 +89,13 @@ Reading a 500-event calendar takes 10 ms of CPU, and almost every check finds no
 
 ## Results
 
-- **144 tests** pass in about 6 seconds, and run on GitHub after [every push](https://github.com/bhnsadhu/carryover/actions). The server tests talk over HTTP to a [pretend Google and Outlook](stand-ins/server.ts) that refuse, lose replies and end access on command, with a real Postgres in memory.
+- **145 tests** pass in about 6 seconds, and run on GitHub after [every push](https://github.com/bhnsadhu/carryover/actions). The server tests talk over HTTP to a [pretend Google and Outlook](stand-ins/server.ts) that refuse, lose replies and end access on command, with a real Postgres in memory.
 - **One suite of 18** runs twice, once for each way into Outlook: moves, cancellations, two syncs at once, an expired key, a Google calendar that somebody deleted.
 - **12 random runs** mix 40 edits, failures and lost records each, and only pass if Google ends up equal to Outlook, event by event.
 - **100 / 100 / 100** in Lighthouse for accessibility, best practices and SEO on the live homepage, on phone and desktop. The signed-in dashboard also gets **100** for accessibility.
 - **208 KB** is the whole homepage, engine included. Its largest text is there after **1.1 s** on a desktop and **1.7 s** on a simulated phone with 1.6 Mbps and a quarter of the CPU. Nothing shifts while it loads (CLS **0**).
 
-**Not measured yet:** nobody's own calendar has gone all the way through. Published links are tested on real ones, but Google and the Microsoft sign-in have only been pretend ones, written from the official documentation, so the first real account may still bring surprises. It is also unknown how soon a change shows up in a link. Outlook writes the file fresh for every request, which is a good sign, but nobody has timed it.
+**Not measured yet:** nobody's own calendar has gone all the way through. Published links are tested on real ones, from Vercel's servers too, but Google and the Microsoft sign-in have only been pretend ones, written from the official documentation, so the first real account may still bring surprises. It is also unknown how soon a change shows up in a link. Outlook writes the file fresh for every request, which is a good sign, but nobody has timed it.
 
 ## How it was built
 
@@ -124,7 +124,7 @@ This needs Node 24 and nothing else.
 ```bash
 npm install
 npm run try         # the whole product on localhost:3000, with a pretend Google and Outlook
-npm test            # 144 tests, no account or database needed
+npm test            # 145 tests, no account or database needed
 npm run typecheck   # silent when all is well
 npm run build       # production build, updates the database first if there is one
 ```

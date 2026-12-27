@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MINUTE } from "../../src/engine/time.ts";
-import { latestCheck } from "../../src/web/view.ts";
+import { syncSource } from "../../src/server/sync.ts";
+import { dashboardView, latestCheck } from "../../src/web/view.ts";
+import { connect, createWorld, invite } from "../support/server.ts";
 
 test("never promises a check sooner than the schedule can keep", () => {
   const start = Date.UTC(2027, 0, 4, 15);
@@ -20,4 +22,21 @@ test("never promises a check sooner than the schedule can keep", () => {
 test("counts from now when a check is overdue", () => {
   const now = Date.UTC(2027, 0, 4, 15, 20);
   assert.equal(latestCheck(now - 90 * MINUTE, now), Date.UTC(2027, 0, 4, 15, 45));
+});
+
+test("an empty calendar reads as connected, not as something that failed", async () => {
+  const world = await createWorld();
+  try {
+    const id = await connect(world, "link");
+    const look = async () => {
+      await syncSource(world.ctx, id);
+      const { subtitle, feed } = await dashboardView(world.ctx, world.user);
+      return [subtitle.split(". ")[0], ...feed.flatMap(({ entries }) => entries.map(({ verb, title, note }) => [verb, title, note].filter(Boolean).join(" ")))];
+    };
+    assert.deepEqual(await look(), ["No events to copy yet", "Connected with no events to copy yet"]);
+    invite(world, "first", 2);
+    assert.deepEqual(await look(), ["1 event copied", "Added Meeting first", "Connected with no events to copy yet"]);
+  } finally {
+    await world.close();
+  }
 });

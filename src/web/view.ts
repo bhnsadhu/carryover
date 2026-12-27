@@ -156,7 +156,7 @@ function headline(user: User, sources: Source[], views: SourceView[], clock: Clo
   const copied = active.reduce((sum, source) => sum + source.copied, 0);
   const listens = active.every((source) => source.kind === "microsoft" && (source.subscriptionExpiresAt?.getTime() ?? 0) > clock.now);
   const next = listens || nextLook - clock.now > HOUR ? "Microsoft sends word when something changes." : `The next look is by ${clock.time(latestCheck(nextLook, clock.now))}.`;
-  return { title: "Google is up to date", subtitle: `${count(copied, "event")} copied. Checked ${clock.ago(oldest)}. ${next}` };
+  return { title: "Google is up to date", subtitle: `${copied ? `${count(copied, "event")} copied` : "No events to copy yet"}. Checked ${clock.ago(oldest)}. ${next}` };
 }
 
 const VERBS: Record<Activity["kind"], string> = {
@@ -193,14 +193,15 @@ const NOTES: Partial<Record<Activity["kind"], string>> = {
 };
 
 function feedEntry(item: Activity, clock: Clock): FeedEntry {
+  const isEmpty = item.kind === "first" && item.count === 0;
   const isWhole = item.kind === "first" || item.kind === "held" || item.kind === "refreshed";
   const more = !isWhole && item.count > 1 ? ` and ${count(item.count - 1, "more date")}` : "";
   return {
     id: item.id,
     at: clock.time(item.at),
-    verb: VERBS[item.kind],
-    title: isWhole ? count(item.count, "event") : item.kind === "disconnected" || item.kind === "reconnected" ? "" : (item.title ?? "An event without a title"),
-    note: more + (NOTES[item.kind] ?? "") || null,
+    verb: isEmpty ? "Connected" : VERBS[item.kind],
+    title: isEmpty ? "" : isWhole ? count(item.count, "event") : item.kind === "disconnected" || item.kind === "reconnected" ? "" : (item.title ?? "An event without a title"),
+    note: isEmpty ? "with no events to copy yet" : more + (NOTES[item.kind] ?? "") || null,
     before: item.movedFrom !== null && item.movedFrom !== item.startsAt ? clock.event(item.movedFrom, item.allDay) : null,
     when: item.startsAt === null ? null : clock.event(item.startsAt, item.allDay),
     isGone: item.kind in GONE,
