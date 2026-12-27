@@ -22,6 +22,8 @@ The build creates the tables by itself.
 
 People can't do anything without this one. It takes a project at [console.cloud.google.com](https://console.cloud.google.com), and no billing account.
 
+Google only lets you into that console with [2-step verification](https://docs.cloud.google.com/docs/authentication/mfa-requirement) turned on, so do that first. The console also offers a free trial. Skip it: [the trial wants a card](https://docs.cloud.google.com/free/docs/free-cloud-features), and nothing here needs it.
+
 1. Create a project and enable the **Google Calendar API** for it.
 2. Under **Google Auth Platform**, open **Branding**. Fill in a name, a support address, your home page and `APP_URL/privacy`.
 3. Open **Audience**, choose **External** and publish the app. Don't leave it in testing: then only people on a list can sign in, and Google ends their access [after seven days](https://support.google.com/cloud/answer/15549945).
