@@ -30,7 +30,7 @@ const FAULTS: [RegExp, number, boolean][] = [
 
 for (const kind of ["microsoft", "link"] as SourceKind[]) {
   for (const seed of [1, 2, 3, 4, 5, 6]) {
-    test(`random edits and failures always end in step (${kind}, seed ${seed})`, async () => {
+    test(`random edits and failures always end in step (${kind}, seed ${seed})`, async (t) => {
       world = await createWorld();
       const roll = dice(seed * 7919);
       world.outside.pageSize = 3 + roll(6);
@@ -57,6 +57,8 @@ for (const kind of ["microsoft", "link"] as SourceKind[]) {
         await syncSource(world.ctx, id);
       }
       assert.deepEqual(actual(world), expected(world));
+      const { failures, repeats } = world.outside.tally;
+      t.diagnostic(`${failures} failures, ${repeats} second copies turned away`);
     });
   }
 }

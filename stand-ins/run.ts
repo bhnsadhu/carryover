@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { mkdir, rm } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { connect } from "../src/server/db.ts";
 import { migrate } from "../src/server/migrate.ts";
@@ -22,7 +22,6 @@ const origin = await outside.start(Number(options.port) + 1000);
 fillCalendar(outside);
 
 await rm(DATA, { recursive: true, force: true });
-await mkdir(DATA, { recursive: true });
 const db = await connect(`pglite:${DATA}`);
 await migrate(db);
 await db.close();

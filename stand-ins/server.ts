@@ -64,6 +64,8 @@ export class StandIns {
   readonly calendars = new Map<string, { summary: string; events: Map<string, StoredEvent> }>();
   readonly subscriptions = new Map<string, { url: string; clientState: string; expiresAt: string }>();
   readonly requests: { method: string; path: string }[] = [];
+  /** Failures it was told to have, and new events it turned away because it had them already. */
+  readonly tally = { failures: 0, repeats: 0 };
   /** Replaces the published calendar with this exact text. */
   feed: string | null = null;
   published = true;
@@ -145,6 +147,7 @@ export class StandIns {
 
     const line = `${request.method} ${path}`;
     const fault = this.#faults.find(({ match }) => match.test(line));
+    if (fault) this.tally.failures++;
     if (fault && --fault.times <= 0) this.#faults.splice(this.#faults.indexOf(fault), 1);
 
     let reply: Reply;
@@ -229,7 +232,9 @@ export class StandIns {
       if (problem) return googleError(400, problem);
       const id = String(body.id);
       // Google keeps the id of a deleted event, so it counts as taken.
-      if (events.has(id)) return googleError(409, "duplicate");
+      const earlier = events.get(id);
+      if (earlier && earlier.status !== "cancelled") this.tally.repeats++;
+      if (earlier) return googleError(409, "duplicate");
       events.set(id, body as StoredEvent);
       return json(200, body);
     }

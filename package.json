@@ -10,8 +10,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/migrate.ts && next build",
+    "build": "npm run migrate && next build",
     "start": "next start",
+    "migrate": "node --env-file-if-exists=.env.local scripts/migrate.ts",
     "try": "node stand-ins/run.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-force-exit \"test/**/*.test.ts\""

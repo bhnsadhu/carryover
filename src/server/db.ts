@@ -1,3 +1,5 @@
+import { mkdir } from "node:fs/promises";
+
 export interface Db {
   query<Row = Record<string, unknown>>(text: string, params?: unknown[]): Promise<Row[]>;
   /** Runs several statements at once, with no parameters. Only used by migrations. */
@@ -30,6 +32,7 @@ export async function connect(url: string): Promise<Db> {
 /** An in-process Postgres for tests and for trying Carryover without a database. */
 export async function connectLocal(directory = ""): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
+  if (directory) await mkdir(directory, { recursive: true });
   const lite = directory ? new PGlite(directory) : new PGlite();
   await lite.waitReady;
   return {
