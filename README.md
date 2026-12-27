@@ -85,7 +85,7 @@ The dashboard only promises times that such a schedule can keep ([sync.ts](src/s
 
 ### Every calendar, every 15 minutes, on four free CPU hours a month
 
-Reading a 500-event calendar takes 9 ms of CPU, and almost every check finds nothing new. So Carryover first takes a fingerprint of the file, without the time stamps that Outlook renews on every request, and stops if it knows it already ([link.ts](src/server/link.ts)). An uneventful check went from **9 ms** to **1.2 ms**.
+Reading a 500-event calendar takes 10 ms of CPU, and almost every check finds nothing new. So Carryover first takes a fingerprint of the file, without the time stamps that Outlook renews on every request, and stops if it knows it already ([link.ts](src/server/link.ts)). An uneventful check went from **10 ms** to **1.4 ms**.
 
 ## Results
 
