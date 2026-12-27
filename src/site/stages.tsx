@@ -30,7 +30,7 @@ const STAGES: Stage[] = [
   {
     name: "Connect",
     clause: "Then point it at Outlook",
-    text: "Sign in to Microsoft, or paste a calendar link if your school or company doesn’t allow apps. Nobody has to approve a link.",
+    text: "Publish your calendar in Outlook and paste its link. Nobody at your school or company has to approve that.",
     alt: "The field for an Outlook calendar link, filled in",
     picture: (
       <div className="panel sign-in">
@@ -72,10 +72,12 @@ const STAGES: Stage[] = [
   },
 ];
 
+const EITHER_WAY = "Sign in to Microsoft, or paste a calendar link if your school or company doesn’t allow apps. Nobody has to approve a link.";
+
 const LAST = STAGES.length - 1;
 
 /** One slider that runs from the Outlook side of the screen to the Google side. */
-export function Stages() {
+export function Stages({ hasMicrosoft }: { hasMicrosoft: boolean }) {
   const [current, setCurrent] = useState(0);
   return (
     <section className="stages" id="setup" aria-labelledby="setup-title">
@@ -87,7 +89,7 @@ export function Stages() {
           <li key={name} data-current={index === current || undefined}>
             <div className="stage-words">
               <h3>{clause}</h3>
-              <p>{text}</p>
+              <p>{hasMicrosoft && name === "Connect" ? EITHER_WAY : text}</p>
             </div>
             <div className="stage-picture">
               <div className="ui" role="img" aria-label={alt} data-ui>

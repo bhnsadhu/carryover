@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <LiveSentence />
-      <Stages />
+      <Stages hasMicrosoft={hasMicrosoft()} />
       <Comparison />
       <Limits />
       <Failures />
@@ -124,17 +124,28 @@ function Failures() {
   );
 }
 
-const QUESTIONS: [question: string, answer: string][] = [
+/** An answer in two versions is for a site with the Microsoft sign-in, and for one without. */
+const QUESTIONS: [question: string, answer: string | { signIn: string; linkOnly: string }][] = [
   ["What does it cost?", "Nothing. It runs on free hosting, so there is a limit on how many people fit. If it’s full, you can run your own copy from the code."],
   [
     "Will I see an event twice?",
-    "If somebody also invited your Gmail address, Google already has that event and Carryover leaves it out. This works with the Microsoft sign-in. A calendar link doesn’t say who was invited, so there you would see both.",
+    {
+      signIn:
+        "If somebody also invited your Gmail address, Google already has that event and Carryover leaves it out. This works with the Microsoft sign-in. A calendar link doesn’t say who was invited, so there you would see both.",
+      linkOnly: "Only if somebody also invited your Gmail address. A calendar link doesn’t say who was invited, so Carryover can’t tell that Google already has that event.",
+    },
   ],
   [
     "What if I change a copy in Google?",
     "The color you give it stays. The time, title and place belong to Outlook, so Carryover puts those back within a day. To really change an event, change it in Outlook.",
   ],
-  ["Do reminders come along?", "With the Microsoft sign-in, each event keeps its own. A calendar link leaves reminders out, so there you choose one that goes for every event."],
+  [
+    "Do reminders come along?",
+    {
+      signIn: "With the Microsoft sign-in, each event keeps its own. A calendar link leaves reminders out, so there you choose one that goes for every event.",
+      linkOnly: "Not Outlook’s own, because a calendar link leaves them out. You choose one reminder here, and it goes for every event.",
+    },
+  ],
   ["Does it work the other way around?", "Not yet. What you add in Google stays in Google. Outlook to Google came first, because that is the way invites get missed."],
   [
     "How do I stop it?",
@@ -143,6 +154,7 @@ const QUESTIONS: [question: string, answer: string][] = [
 ];
 
 function Questions() {
+  const version = hasMicrosoft() ? "signIn" : "linkOnly";
   return (
     <section className="questions" id="questions" aria-labelledby="questions-title">
       <h2 id="questions-title" data-reveal>
@@ -152,7 +164,7 @@ function Questions() {
         {QUESTIONS.map(([question, answer], index) => (
           <details key={question} data-reveal style={order(index)}>
             <summary>{question}</summary>
-            <p>{answer}</p>
+            <p>{typeof answer === "string" ? answer : answer[version]}</p>
           </details>
         ))}
       </div>
