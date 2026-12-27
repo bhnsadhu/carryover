@@ -360,7 +360,7 @@ async function warn(ctx: Context, source: Source, user: User, summary: string, d
   if (source.alertedAt || !source.calendarId) return;
   const start = nextWakingMoment(ctx.now(), user.timeZone);
   const body: GoogleEventBody = {
-    summary: `⚠ ${summary}`,
+    summary,
     description: `${details}\n\n${ctx.config.appUrl}/app`,
     location: `${ctx.config.appUrl}/app`,
     start: { dateTime: new Date(start).toISOString(), date: null },

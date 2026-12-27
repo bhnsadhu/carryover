@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .outlook { fill: #0a0a0a }
+    @media (prefers-color-scheme: dark) { .outlook { fill: #ffffff } }
+  </style>
+  <rect class="outlook" x="11" y="3" width="21" height="12" rx="2"/>
+  <rect y="17" width="21" height="12" rx="2" fill="#f4511e"/>
+</svg>

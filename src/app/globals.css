@@ -23,6 +23,21 @@
   --ease-exit: cubic-bezier(0.55, 0.055, 0.675, 0.19);
 }
 
+/* These hold the place of Big Shoulders while it loads, at its width, so no line changes length. */
+@font-face {
+  font-family: "Stand-in Impact";
+  src: local("Impact");
+  font-weight: 800;
+  size-adjust: 97%;
+}
+
+@font-face {
+  font-family: "Stand-in Arial";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold");
+  font-weight: 800;
+  size-adjust: 70%;
+}
+
 *,
 *::before,
 *::after {

@@ -75,6 +75,6 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     microsoft,
     endpoints: standIns ? standInEndpoints(standIns.replace(/\/+$/, "")) : LIVE,
     extraLinkHosts: standIns ? [new URL(standIns).host] : [],
-    maxAccounts: Number(env.MAX_ACCOUNTS ?? 50),
+    maxAccounts: Number(env.MAX_ACCOUNTS?.trim() || 50),
   };
 }

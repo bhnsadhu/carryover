@@ -3,13 +3,13 @@ import type { FeedDay, FeedEntry, LatestChange, SourceView } from "./types.ts";
 /** The name, broken the way a word is carried over to the next line. */
 export function Wordmark() {
   return (
-    <span className="wordmark" aria-hidden="true">
+    <p className="wordmark" aria-hidden="true">
       <span>Carry</span>
       <span>
         over
         <i />
       </span>
-    </span>
+    </p>
   );
 }
 

@@ -17,16 +17,14 @@ export function Blank({ hasMicrosoft }: { hasMicrosoft: boolean }) {
   return (
     <section className="blank" aria-labelledby="blank-title">
       <h2 id="blank-title" data-reveal>
-        <span>
-          My Outlook is from{" "}
-          <select aria-label="Where your Outlook account is from" value={place} onChange={(event) => setPlace(event.target.value as keyof typeof PLACES)}>
-            {Object.keys(PLACES).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </span>{" "}
-        <GoogleLink className="blank-go">Connect it</GoogleLink>
+        My Outlook is from{" "}
+        <select aria-label="Where your Outlook account is from" value={place} onChange={(event) => setPlace(event.target.value as keyof typeof PLACES)}>
+          {Object.keys(PLACES).map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
       </h2>
+      <GoogleLink className="blank-go">Connect it</GoogleLink>
       <p aria-live="polite" data-reveal>
         {hasMicrosoft ? PLACES[place] : BY_LINK}
       </p>

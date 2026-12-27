@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { SITE } from "../web/site.ts";
 import "./globals.css";
 
-const display = Big_Shoulders({ subsets: ["latin"], weight: "800", variable: "--font-display", display: "swap" });
+const display = Big_Shoulders({ subsets: ["latin"], weight: "800", variable: "--font-display", display: "swap", fallback: ["Stand-in Impact", "Stand-in Arial"], adjustFontFallback: false });
 const text = Public_Sans({ subsets: ["latin"], weight: ["400", "600"], variable: "--font-text", display: "swap" });
 
 export const metadata: Metadata = {

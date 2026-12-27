@@ -202,6 +202,7 @@ test("a sealed value only opens where it belongs", () => {
 test("stand-in providers can't be switched on for a real site", () => {
   const env = { APP_URL: "https://carryover.example", APP_SECRET: "x".repeat(40), GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "b" };
   assert.equal(loadConfig(env).microsoft, null);
+  assert.equal(loadConfig({ ...env, MAX_ACCOUNTS: "" }).maxAccounts, 50, "a blank line in .env means the default");
   assert.throws(() => loadConfig({ ...env, STAND_IN_PROVIDERS: "http://localhost:4010" }), /localhost/);
   assert.throws(() => loadConfig({ ...env, APP_SECRET: "short" }), /32 characters/);
   assert.throws(() => loadConfig({}), /APP_URL, APP_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET/);

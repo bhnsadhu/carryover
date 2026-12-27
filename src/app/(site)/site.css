@@ -396,6 +396,7 @@ html:not(.js) .stage-slider {
 
 .stage-words {
   padding: clamp(2.5rem, 5vw, 5rem) var(--margin) 0 var(--gutter);
+  background: var(--ink);
 }
 
 .stage-words h3 {
@@ -762,16 +763,15 @@ html:not(.js) .stage-slider {
 
 /* The sentence with a blank */
 .blank {
+  --blank-size: min(7.6vw, 8.4rem);
+
   padding: var(--gap) var(--gutter);
   background: var(--ink);
   color: var(--paper);
 }
 
 .site .blank h2 {
-  display: grid;
-  gap: 0.2em;
-  justify-items: start;
-  font-size: min(7.6vw, 8.4rem);
+  font-size: var(--blank-size);
   line-height: 0.96;
 }
 
@@ -800,14 +800,19 @@ html:not(.js) .stage-slider {
 }
 
 .blank-go {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  width: fit-content;
   height: 0.98em;
+  margin-top: 0.2em;
   padding: 0.028em 0.16em 0;
   border-radius: var(--radius);
   background: var(--copy);
   color: var(--ink);
+  font: 800 var(--blank-size) / 0.96 var(--font-display), sans-serif;
+  letter-spacing: -0.005em;
   text-decoration: none;
+  text-transform: uppercase;
   transition: background-color 180ms ease, transform 140ms var(--ease-out);
 }
 
@@ -1348,8 +1353,8 @@ html:not(.js) .stage-slider {
     padding-inline: var(--margin);
   }
 
-  .site .blank h2 {
-    font-size: 11.2vw;
+  .blank {
+    --blank-size: 11.2vw;
   }
 
   .site-foot-top,

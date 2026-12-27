@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { Blank } from "../../site/blank.tsx";
 import { Limits } from "../../site/limits.tsx";
@@ -5,6 +6,8 @@ import { LiveSentence } from "../../site/live-sentence.tsx";
 import { Stages } from "../../site/stages.tsx";
 import { hasMicrosoft } from "../../web/context.ts";
 import { SITE } from "../../web/site.ts";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const order = (index: number) => ({ "--i": index }) as CSSProperties;
 
