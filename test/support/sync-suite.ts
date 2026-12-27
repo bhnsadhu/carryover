@@ -7,6 +7,9 @@ import { sweep } from "../../src/server/sweep.ts";
 import { syncSource } from "../../src/server/sync.ts";
 import { type World, actual, connect, createWorld, expected, invite, silenceExpectedErrors } from "./server.ts";
 
+const NEW_COPY = /POST \/google\/calendar\/v3\/calendars\/.+\/events/;
+const says = (code: number, reason: string) => ({ error: { code, message: reason, errors: [{ reason }] } });
+
 /** Both routes have to pass exactly the same tests. */
 export function syncSuite(kind: SourceKind): void {
   silenceExpectedErrors();
@@ -48,7 +51,7 @@ export function syncSuite(kind: SourceKind): void {
     });
 
     test("a reply lost on the way back doesn't create a second copy", async () => {
-      world.outside.fail(/POST \/google\/calendar\/v3\/calendars\/.+\/events/, 503, {}, { times: 3, afterwards: true });
+      world.outside.fail(NEW_COPY, 503, {}, { times: 3, afterwards: true });
       assert.equal(await sync(), "synced");
       inStep();
     });
@@ -119,6 +122,25 @@ export function syncSuite(kind: SourceKind): void {
       inStep();
     });
 
+    test("one \"not found\" from Google doesn't count as a deleted calendar", async () => {
+      // It can take Google a moment to know a new calendar everywhere.
+      world.outside.fail(NEW_COPY, 404, says(404, "notFound"), { times: 16 });
+      assert.equal(await sync(), "synced");
+      inStep();
+      invite(world, "m8", 8);
+      world.outside.fail(NEW_COPY, 404, says(404, "notFound"), { times: 2 });
+      assert.equal(await sync(), "synced");
+      inStep();
+    });
+
+    test("goes on, only slower, when Google says it is too much", async () => {
+      await sync();
+      invite(world, "m8", 8);
+      world.outside.fail(NEW_COPY, 403, says(403, "rateLimitExceeded"), { times: 6 });
+      assert.equal(await sync(), "synced");
+      inStep();
+    });
+
     test("doesn't believe an empty calendar straight away", async () => {
       await sync();
       const saved = [...world.outside.outlook];
@@ -153,9 +175,20 @@ export function syncSuite(kind: SourceKind): void {
     });
 
     test("one event Google refuses doesn't block the others", async () => {
-      world.outside.fail(/POST \/google\/calendar\/v3\/calendars\/.+\/events/, 400, { error: { code: 400, message: "bad", errors: [{ reason: "invalid" }] } });
+      world.outside.fail(NEW_COPY, 400, says(400, "invalid"));
       assert.equal(await sync(), "synced");
       assert.equal(world.outside.copies().length, 5);
+      assert.ok((await source()).problems);
+    });
+
+    test("neither does a deleted copy that Google won't bring back", async () => {
+      await sync();
+      world.outside.copies()[0]!.status = "cancelled";
+      await world.db.query("delete from links");
+      invite(world, "m8", 8);
+      world.outside.fail(/PUT \/google/, 404, says(404, "notFound"));
+      assert.equal(await sync(), "synced");
+      assert.equal(world.outside.copies().length, 6);
       assert.ok((await source()).problems);
     });
 

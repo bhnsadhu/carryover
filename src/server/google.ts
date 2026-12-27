@@ -1,9 +1,10 @@
 import type { VisibleEvent } from "../engine/google.ts";
 import type { GoogleEventBody } from "../engine/types.ts";
 import type { Config } from "./config.ts";
-import { CalendarMissing, Disconnected } from "./errors.ts";
+import { CalendarMissing, Disconnected, EventRefused } from "./errors.ts";
 import { HttpError, call, isRateLimit } from "./http.ts";
 import { type AuthRequest, type TokenResponse, type Tokens, challengeFor, readIdToken, readTokens } from "./oauth.ts";
+import { Pace } from "./pace.ts";
 
 /**
  * The narrowest calendar permission Google offers that still allows writing. It covers
@@ -86,6 +87,8 @@ export class Calendars {
   readonly #base: string;
   readonly #token: string;
   readonly #pace = new Pace();
+  /** Made a moment ago, so parts of Google may not know it yet. */
+  #newCalendar: string | null = null;
 
   constructor(base: string, token: string) {
     this.#base = base;
@@ -94,6 +97,7 @@ export class Calendars {
 
   async create(calendar: { summary: string; description: string; timeZone: string }): Promise<string> {
     const { id } = await this.#call<{ id: string }>("/calendars", { method: "POST", json: calendar, attempts: 1 });
+    this.#newCalendar = id;
     return id;
   }
 
@@ -104,22 +108,27 @@ export class Calendars {
   /** Creates or updates one copy. Safe to repeat, and safe when our records are out of date. */
   async put(calendarId: string, id: string, body: GoogleEventBody, exists: boolean): Promise<void> {
     const events = `/calendars/${encodeURIComponent(calendarId)}/events`;
-    if (exists) {
-      try {
-        // A patch leaves colors and anything else you set by hand alone.
-        await this.#call(`${events}/${id}`, { method: "PATCH", json: body });
-        return;
-      } catch (error) {
-        if (!isMissing(error)) throw error;
-      }
-    }
+    // A patch leaves colors and anything else you set by hand alone.
+    if (exists && (await this.#write(`${events}/${id}`, "PATCH", body)) === "done") return;
+
+    const isNew = calendarId === this.#newCalendar;
+    const created = await this.#write(events, "POST", { ...body, id }, { retryMissing: true, attempts: isNew ? 6 : 4 });
+    if (created === "done") return;
+    // Nobody deletes a calendar within seconds, so a new one is worth another try later.
+    if (created === "missing") throw isNew ? new HttpError(503, "notReady", "Google doesn't know the new calendar yet") : new CalendarMissing();
+
+    // The id belongs to an earlier attempt or to a copy that was deleted. Both can be used again.
+    if ((await this.#write(`${events}/${id}`, "PUT", body)) !== "done") throw new EventRefused();
+  }
+
+  async #write(path: string, method: string, json: unknown, options: Parameters<typeof call>[1] = {}): Promise<"done" | "missing" | "taken"> {
     try {
-      await this.#call(events, { method: "POST", json: { ...body, id } });
+      await this.#call(path, { method, json, ...options });
+      return "done";
     } catch (error) {
-      if (isMissing(error)) throw new CalendarMissing();
-      // The id is taken by an earlier attempt or by a copy that was deleted. Both can be reused.
-      if (!(error instanceof HttpError && error.status === 409)) throw error;
-      await this.#call(`${events}/${id}`, { method: "PUT", json: body });
+      if (isMissing(error)) return "missing";
+      if (error instanceof HttpError && error.status === 409) return "taken";
+      throw error instanceof HttpError && error.status === 400 ? new EventRefused() : error;
     }
   }
 
@@ -150,7 +159,7 @@ export class Calendars {
         ...(pageToken ? { pageToken } : {}),
       });
       try {
-        const page = await this.#call<{ items?: (VisibleEvent & { id: string })[]; nextPageToken?: string }>(`/calendars/${encodeURIComponent(calendarId)}/events?${query}`);
+        const page = await this.#call<{ items?: (VisibleEvent & { id: string })[]; nextPageToken?: string }>(`/calendars/${encodeURIComponent(calendarId)}/events?${query}`, { retryMissing: true });
         for (const { id, ...event } of page.items ?? []) found.set(id, event);
         pageToken = page.nextPageToken ?? "";
       } catch (error) {
@@ -163,23 +172,11 @@ export class Calendars {
   async #call<T>(path: string, options: Parameters<typeof call>[1] = {}): Promise<T> {
     await this.#pace.wait();
     try {
-      return await call<T>(`${this.#base}${path}`, { ...options, token: this.#token });
+      return await call<T>(`${this.#base}${path}`, { ...options, token: this.#token, attemptsIfLimited: 7, onLimit: () => this.#pace.slowDown() });
     } catch (error) {
       const refused = error instanceof HttpError && error.status === 403 && !isRateLimit(error) && /insufficient|SCOPE|forbidden/i.test(error.code);
       throw refused ? new Disconnected("google", "Carryover is not allowed to write to Google Calendar") : error;
     }
-  }
-}
-
-/** Google allows 600 requests a minute per person. This lets a first sync start fast, then settles. */
-class Pace {
-  readonly #started = Date.now();
-  #used = 0;
-
-  async wait(): Promise<void> {
-    this.#used++;
-    const allowed = 400 + ((Date.now() - this.#started) / 1000) * 9;
-    if (this.#used > allowed) await new Promise((resolve) => setTimeout(resolve, ((this.#used - allowed) / 9) * 1000));
   }
 }
 

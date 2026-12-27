@@ -22,9 +22,15 @@ export interface CallOptions {
   json?: unknown;
   form?: Record<string, string>;
   attempts?: number;
+  /** How often to ask while the service says it is too much. It hasn't done anything then, so asking again is safe. */
+  attemptsIfLimited?: number;
+  onLimit?: () => void;
+  /** Ask again after "not found" as well, since that can be a slip or mean "not yet". */
+  retryMissing?: boolean;
   timeout?: number;
 }
 
+const FIRST_WAIT = 500;
 const MAX_WAIT = 20_000;
 
 /**
@@ -32,14 +38,20 @@ const MAX_WAIT = 20_000;
  * its own id, so sending one twice is harmless.
  */
 export async function call<T>(url: string, options: CallOptions = {}): Promise<T> {
-  const { attempts = 4 } = options;
+  const { attempts = 4, attemptsIfLimited = attempts } = options;
   for (let attempt = 1; ; attempt++) {
     const { result, error, wait } = await once<T>(url, options, attempt);
     if (!error) return result as T;
-    if (!error.isTemporary || attempt >= attempts || wait > MAX_WAIT) throw error;
-    await new Promise((resolve) => setTimeout(resolve, wait));
+    const isLimited = isRateLimit(error);
+    if (isLimited) options.onLimit?.();
+    const mayPass = error.isTemporary || (options.retryMissing && error.status === 404);
+    if (!mayPass || attempt >= (isLimited ? attemptsIfLimited : attempts) || wait > MAX_WAIT) throw error;
+    await pause(wait);
   }
 }
+
+/** Tests turn WAIT_FACTOR down, so that nobody has to sit through the waiting. */
+export const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms * Number(process.env.WAIT_FACTOR ?? 1)));
 
 async function once<T>(url: string, options: CallOptions, attempt: number): Promise<{ result?: T; error?: HttpError; wait: number }> {
   const headers: Record<string, string> = { accept: "application/json", ...options.headers };
@@ -53,7 +65,7 @@ async function once<T>(url: string, options: CallOptions, attempt: number): Prom
     body = new URLSearchParams(options.form).toString();
   }
 
-  const backoff = retryBase() * 2 ** (attempt - 1) * (0.75 + Math.random() / 2);
+  const backoff = FIRST_WAIT * 2 ** (attempt - 1) * (0.75 + Math.random() / 2);
   try {
     const response = await fetch(url, { method: options.method ?? "GET", headers, body, cache: "no-store", signal: AbortSignal.timeout(options.timeout ?? 20_000) });
     const text = await response.text();
@@ -64,8 +76,6 @@ async function once<T>(url: string, options: CallOptions, attempt: number): Prom
     return { error: new HttpError(0, "network", error instanceof Error ? error.message : String(error)), wait: backoff };
   }
 }
-
-const retryBase = () => Number(process.env.RETRY_BASE_MS ?? 500);
 
 interface ErrorBody {
   error?: string | { code?: string | number; message?: string; status?: string; errors?: { reason?: string }[] };

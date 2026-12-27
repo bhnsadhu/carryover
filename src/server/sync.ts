@@ -5,7 +5,7 @@ import { DAY, HOUR, MINUTE, endOf, startOf, windowFor } from "../engine/time.ts"
 import type { GoogleEventBody, Link, Snapshot, SourceEvent, SyncWindow } from "../engine/types.ts";
 import type { Context } from "./context.ts";
 import { sha256 } from "./crypto.ts";
-import { CalendarMissing, Disconnected } from "./errors.ts";
+import { CalendarMissing, Disconnected, EventRefused } from "./errors.ts";
 import type { Calendars } from "./google.ts";
 import { HttpError } from "./http.ts";
 import { LinkBroken, fetchLink, stableText } from "./link.ts";
@@ -245,8 +245,8 @@ async function applyPlan(ctx: Context, calendars: Calendars, source: Source, cal
         await calendars.put(calendarId, write.id, write.body, write.previous !== null);
       } catch (error) {
         // Google refusing one odd event shouldn't hold up the rest.
-        if (!(error instanceof HttpError && error.status === 400)) throw error;
-        done.rejected.push({ title: write.event.title, reason: "Google would not accept this event" });
+        if (!(error instanceof EventRefused)) throw error;
+        done.rejected.push({ title: write.event.title, reason: error.message });
         return;
       }
       done.written.add(write.id);

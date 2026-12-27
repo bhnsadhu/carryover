@@ -10,7 +10,7 @@ import { type User, getUser } from "../../src/server/store.ts";
 import { challengeFor } from "../../src/server/oauth.ts";
 import { StandIns } from "../../stand-ins/server.ts";
 
-process.env.RETRY_BASE_MS = "1";
+process.env.WAIT_FACTOR = "0.002";
 
 /** Failure tests make the server log errors on purpose. */
 export function silenceExpectedErrors(): void {

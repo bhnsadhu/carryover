@@ -29,6 +29,8 @@ People can't do anything without this one. It takes a project at [console.cloud.
 5. Open **Clients** and create a **Web application** with the redirect address `APP_URL/api/google/callback`.
 6. Put the two values you get in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then deploy again.
 
+The console may offer you the Scaled Tier. Leave it off. The [standard one](https://developers.google.com/workspace/guides/quota-usage-tiers) never costs anything and allows 10,000 requests a minute, far more than 25 people need.
+
 Until Google has checked your branding, its sign-in page shows the domain of your copy instead of the name. The [check](https://support.google.com/cloud/answer/15549049) is free.
 
 While you add the permissions, the console says which ones Google considers sensitive. If the calendar one is among them, people see a warning before they can agree, and only 100 can connect, [until Google has reviewed the app](https://support.google.com/cloud/answer/7454865). That is free too, but takes longer.
