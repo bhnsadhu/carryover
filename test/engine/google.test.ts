@@ -21,6 +21,50 @@ test("puts the join link where phones make it tappable", () => {
   assert.ok(room.description.includes(joinUrl));
 });
 
+test("shows the meeting's own link when the school's mail filter covers it up", () => {
+  const link = "https://meet.google.com/abc-defg-hij";
+  const covered = `https://urldefense.com/v3/__${link}__;!!DZ3f!kQ-x$`;
+  assert.equal(map({ location: null, notes: `Join <${covered}>` }).location, link);
+  assert.equal(map({ location: covered }).location, link);
+  const { location, description } = map({ location: "Room 4", notes: `Slides: https://example.com/a\nJoin <${covered}>` });
+  assert.equal(location, "Room 4");
+  assert.ok(description.startsWith(`Join: ${link}\n\nSlides: https://example.com/a\nJoin  ${link}`));
+});
+
+test("doesn't repeat a link that the location already shows", () => {
+  const link = "https://zoom.us/j/1?pwd=abc";
+  assert.doesNotMatch(map({ location: link, notes: "Weekly catch-up" }).description, /Join:/);
+  assert.doesNotMatch(map({ location: null, joinUrl: link }).description, /Join:/);
+  assert.match(map({ location: "Library", joinUrl: link }).description, /^Join: https:\/\/zoom\.us\/j\/1\?pwd=abc\n/);
+});
+
+test("leaves out the guest list and small print that Google puts under its invites", () => {
+  const notes = [
+    "Bring your laptop.",
+    "Guests",
+    "of last year are welcome too.",
+    "",
+    "When",
+    "Friday Oct 23, 2026 ⋅ 3pm – 4pm (Central Time - Chicago)",
+    "Guests",
+    "Priya Shah<mailto:priya@example.com> - organizer",
+    "sam@school.example<mailto:sam@school.example>",
+    "View all guest info<https://calendar.google.com/calendar/event?action=VIEW>",
+    "Reply for sam@school.example<mailto:sam@school.example>",
+    "Yes<https://calendar.google.com/calendar/event?action=RESPOND>",
+    "",
+    "Invitation from Google Calendar<https://calendar.google.com/calendar/>",
+    "",
+    "Forwarding this invitation could allow any recipient to send a response to the organizer. Learn more<https://support.google.com/calendar>",
+    "",
+    "My own line underneath.",
+  ];
+  for (const newline of ["\n", "\r\n"]) {
+    const { description } = map({ notes: notes.join(newline) });
+    assert.ok(description.startsWith("Bring your laptop.\nGuests\nof last year are welcome too.\n\nWhen\nFriday Oct 23, 2026 ⋅ 3pm – 4pm (Central Time - Chicago)\n\nMy own line underneath.\n\nCopied from Outlook"));
+  }
+});
+
 test("keeps text that Google would otherwise swallow as HTML", () => {
   const { description } = map({ notes: "Agenda <https://example.com/a?b=1>\nAsk <Priya> or <priya@example.com>, budget < 5" });
   assert.match(description, /Agenda {2}https:\/\/example\.com\/a\?b=1/);

@@ -1,13 +1,13 @@
 import { looksTheSame } from "../engine/google.ts";
 import { hasTitles, readIcs } from "../engine/ics.ts";
-import { type Plan, type RemovalReason, type Write, addressForDuplicates, googleId, plan } from "../engine/plan.ts";
+import { MAPPING_VERSION, type Plan, type RemovalReason, type Write, addressForDuplicates, googleId, plan } from "../engine/plan.ts";
 import { DAY, HOUR, MINUTE, endOf, startOf, windowFor } from "../engine/time.ts";
 import type { GoogleEventBody, Link, Snapshot, SourceEvent, SyncWindow } from "../engine/types.ts";
 import type { Context } from "./context.ts";
 import { sha256 } from "./crypto.ts";
 import { CalendarMissing, Disconnected, EventRefused } from "./errors.ts";
 import type { Calendars } from "./google.ts";
-import { HttpError } from "./http.ts";
+import { HttpError, forLog } from "./http.ts";
 import { LinkBroken, fetchLink, stableText } from "./link.ts";
 import {
   type ActivityEntry,
@@ -156,14 +156,14 @@ async function carryOver(ctx: Context, source: Source, user: User, deadline: num
 }
 
 interface OutlookRead {
-  /** Changes when anything in the window changes. Lets an uneventful check stop here. */
+  /** Changes when anything in the window changes, or the way it is copied. Lets an uneventful check stop here. */
   fingerprint: string;
   snapshot: () => Snapshot;
   accessToken: string | null;
 }
 
 async function readOutlook(ctx: Context, source: Source, user: User, window: SyncWindow): Promise<OutlookRead> {
-  const settings = [window.start, source.skipDuplicates, source.fallbackReminder, user.timeZone, user.email];
+  const settings = [MAPPING_VERSION, window.start, source.skipDuplicates, source.fallbackReminder, user.timeZone, user.email];
   if (source.kind === "link") {
     const text = await fetchLink(ctx.vault.open(source.secret, `source:${source.id}`), ctx.config.extraLinkHosts);
     return {
@@ -360,7 +360,7 @@ async function recordFailure(ctx: Context, source: Source, user: User, error: un
     return "failed";
   }
 
-  console.error("Sync failed", { source: source.id, failures, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) });
+  console.error("Sync failed", { source: source.id, failures, error: forLog(error) });
   const wait = Math.min(RETRY_AFTER * 2 ** Math.min(failures - 1, 6), LONGEST_WAIT);
   const lastError = source.state === "reconnect" ? source.lastError : explainFailure(error);
   await updateSource(ctx, source.id, { ...clear, failures, lastError, nextCheckAt: new Date(now + wait) });
@@ -397,7 +397,7 @@ async function warn(ctx: Context, source: Source, user: User, summary: string, d
     await ctx.google.calendars(await googleToken(ctx, user)).put(source.calendarId, warningId(source.id), body, false);
     await updateSource(ctx, source.id, { alertedAt: new Date(ctx.now()) });
   } catch (error) {
-    console.error("Could not leave a warning on the calendar", error instanceof Error ? error.message : error);
+    console.error("Could not leave a warning on the calendar:", forLog(error));
   }
 }
 

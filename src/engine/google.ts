@@ -1,3 +1,4 @@
+import { meetingLink, showMeetingLinks } from "./links.ts";
 import type { GoogleEventBody, SourceEvent } from "./types.ts";
 
 /** Google cuts descriptions at 8,192 characters. This leaves room for the lines around the notes. */
@@ -5,9 +6,13 @@ const MAX_NOTES = 6_500;
 const MAX_LINE = 1_000;
 const MAX_REMINDER = 40_320;
 
-const JOIN_LINK =
-  /https:\/\/(?:teams\.microsoft\.com|teams\.live\.com|meet\.google\.com|(?:[\w-]+\.)?zoom\.us|(?:[\w-]+\.)?webex\.com)\/[^\s<>"')\]]+/i;
 const PLACEHOLDER_LOCATION = /^(microsoft )?teams meeting$|^online( meeting)?$/i;
+
+/**
+ * How every invite that Google Calendar emails ends: the guest list, buttons to answer with, and small
+ * print. An answer given there would count for the Outlook account, and the guests' addresses stay private.
+ */
+const GOOGLE_ENDING = /^Guests[ \t]*\n(?:(?!Guests[ \t]*\n).*\n)*?Forwarding this invitation could allow .*$/m;
 
 export interface MappingOptions {
   /** Marks the copy as Carryover's, so it can find its own events again. */
@@ -18,19 +23,20 @@ export interface MappingOptions {
 
 export function toGoogleEvent(event: SourceEvent, { tag, fallbackReminder }: MappingOptions): GoogleEventBody {
   const notes = event.notes ? tidy(event.notes) : null;
-  const joinUrl = event.joinUrl ?? notes?.match(JOIN_LINK)?.[0] ?? null;
-  const place = event.location && !PLACEHOLDER_LOCATION.test(event.location) ? event.location : null;
+  const place = event.location && !PLACEHOLDER_LOCATION.test(event.location) ? showMeetingLinks(event.location) : null;
+  const joinUrl = event.joinUrl ?? meetingLink(place) ?? meetingLink(notes);
 
   const facts = [
     event.unanswered ? "You haven’t answered this invite in Outlook yet." : null,
-    joinUrl ? `Join: ${joinUrl}` : null,
+    // Without a room, the link is what the location says already.
+    joinUrl && place && !place.includes(joinUrl) ? `Join: ${joinUrl}` : null,
     event.organizer ? `From ${[event.organizer.name, event.organizer.email && `(${event.organizer.email})`].filter(Boolean).join(" ")}` : null,
   ].filter(Boolean);
   const footer = `Copied from Outlook by Carryover. Change it in Outlook, because edits here get overwritten.${event.link ? `\n${event.link}` : ""}`;
 
   return {
     summary: event.title.slice(0, MAX_LINE),
-    description: [facts.join("\n"), notes, footer].filter(Boolean).join("\n\n"),
+    description: [facts.join("\n"), shorten(notes), footer].filter(Boolean).join("\n\n"),
     location: (place ?? joinUrl ?? "").slice(0, MAX_LINE),
     ...times(event),
     status: event.tentative ? "tentative" : "confirmed",
@@ -57,8 +63,7 @@ function reminders(event: SourceEvent, fallback: number | null): { method: "popu
 
 /** Google reads descriptions as HTML, so Outlook's `<https://...>` links would vanish as unknown tags. */
 function tidy(notes: string): string {
-  const text = notes
-    .replace(/\r\n?/g, "\n")
+  return showMeetingLinks(notes.replace(/\r\n?/g, "\n").replace(GOOGLE_ENDING, ""))
     .replace(/<((?:https?|mailto|tel):[^>\s]+)>/gi, " $1 ")
     .replace(/<([^<>\s@]+@[^<>\s]+)>/g, "($1)")
     .replace(/<(?=[a-z/!])/gi, "&lt;")
@@ -66,8 +71,9 @@ function tidy(notes: string): string {
     .replace(/[ \t]+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return text.length > MAX_NOTES ? `${text.slice(0, MAX_NOTES).trimEnd()}…` : text;
 }
+
+const shorten = (notes: string | null) => (notes && notes.length > MAX_NOTES ? `${notes.slice(0, MAX_NOTES).trimEnd()}…` : notes);
 
 /** What a person would notice on the calendar. Used to spot copies someone edited by hand. */
 export interface VisibleEvent {
