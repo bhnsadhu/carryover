@@ -7,7 +7,7 @@ const ZOOM = "https://school.zoom.us/j/85112345678?pwd=Ab%2Fc.1";
 /** The same way Proofpoint does it: unusual characters become stars, and the end of the link lists them. */
 const proofpoint = (address: string) => {
   const kept = address.match(/%/g)?.join("") ?? "";
-  return `https://urldefense.com/v3/__${address.replaceAll("%", "*")}__;${Buffer.from(kept).toString("base64url")}!!DZ3f!kQ-x_81$`;
+  return `https://urldefense.com/v3/__${address.replaceAll("%", "*")}__;${Buffer.from(kept).toString("base64url")}!!Ab1c!kQ-x_81$`;
 };
 const google = (address: string) => `https://www.google.com/url?q=${encodeURIComponent(address)}&sa=D&source=calendar&usg=AOvVaw0`;
 const safeLinks = (address: string) => `https://nam02.safelinks.protection.outlook.com/?url=${encodeURIComponent(address)}&data=05%7C02&reserved=0`;

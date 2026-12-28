@@ -23,7 +23,7 @@ test("puts the join link where phones make it tappable", () => {
 
 test("shows the meeting's own link when the school's mail filter covers it up", () => {
   const link = "https://meet.google.com/abc-defg-hij";
-  const covered = `https://urldefense.com/v3/__${link}__;!!DZ3f!kQ-x$`;
+  const covered = `https://urldefense.com/v3/__${link}__;!!Ab1c!kQ-x$`;
   assert.equal(map({ location: null, notes: `Join <${covered}>` }).location, link);
   assert.equal(map({ location: covered }).location, link);
   const { location, description } = map({ location: "Room 4", notes: `Slides: https://example.com/a\nJoin <${covered}>` });
@@ -76,7 +76,7 @@ test("keeps text that Google would otherwise swallow as HTML", () => {
 test("shows a link once, though Outlook writes it down twice", () => {
   const shown = (notes: string) => map({ location: null, notes }).description.split("\n\nCopied from Outlook")[0];
   const link = "https://zoom.us/j/1?pwd=abc";
-  assert.equal(shown(`${link}<https://urldefense.com/v3/__${link}__;!!DZ3f!kQ-x$>`), link);
+  assert.equal(shown(`${link}<https://urldefense.com/v3/__${link}__;!!Ab1c!kQ-x$>`), link);
   assert.equal(shown("meet.google.com/abc-defg-hij<https://meet.google.com/abc-defg-hij?hs=224>"), "https://meet.google.com/abc-defg-hij?hs=224");
   assert.equal(shown("Learn more<https://example.com/more>."), "Learn more https://example.com/more .");
   assert.equal(shown("a.b<https://example.com/a.b>"), "a.b https://example.com/a.b");
