@@ -1,5 +1,6 @@
 import { DAY } from "../engine/time.ts";
 import type { Context } from "./context.ts";
+import { forLog } from "./http.ts";
 import { type Outcome, syncSource } from "./sync.ts";
 
 const PARALLEL = 4;
@@ -27,7 +28,7 @@ export async function sweep(ctx: Context): Promise<Partial<Record<Outcome, numbe
       const { id } = due[next++]!;
       // One calendar's trouble must not stop the others.
       const outcome = await syncSource(ctx, id).catch((error): Outcome => {
-        console.error("Sync crashed", { source: id, error: error instanceof Error ? error.message : String(error) });
+        console.error("Sync crashed", { source: id, error: forLog(error) });
         return "failed";
       });
       outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;

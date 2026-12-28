@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { changeSettings, checkNow, connectLink, deleteAccount, disconnect, ownSource, pause, recreateCalendar, resume } from "../../server/accounts.ts";
 import type { Context } from "../../server/context.ts";
 import { UserError } from "../../server/errors.ts";
+import { forLog } from "../../server/http.ts";
 import type { Source, User } from "../../server/store.ts";
 import { syncAfterwards } from "../../web/catch-up.ts";
 import { getContext } from "../../web/context.ts";
@@ -31,7 +32,7 @@ async function asUser(run: (ctx: Context, user: User) => Promise<void>): Promise
     if (error instanceof UserError) return { error: error.message };
     // Next.js moves people to another page by throwing, and that has to get through.
     if (typeof (error as { digest?: unknown }).digest === "string") throw error;
-    console.error("Dashboard action failed:", error instanceof Error ? error.message : error);
+    console.error("Dashboard action failed:", forLog(error));
     return { error: "That didn’t work. Please try again in a minute." };
   }
 }

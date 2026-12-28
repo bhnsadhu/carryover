@@ -94,6 +94,12 @@ function explain(status: number, text: string): HttpError {
   return new HttpError(status, String(code), body.error?.message ?? `The service answered ${status}`);
 }
 
+/** What goes into the log. A provider's error name says what went wrong where its message may only say "Bad Request". */
+export function forLog(error: unknown): string {
+  if (error instanceof HttpError) return `${error.status} ${error.code}: ${error.message}`;
+  return error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+}
+
 export function isRateLimit(error: unknown): boolean {
   return error instanceof HttpError && (error.status === 429 || (error.status === 403 && /rateLimitExceeded/i.test(error.code)));
 }

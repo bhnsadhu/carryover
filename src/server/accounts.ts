@@ -4,6 +4,7 @@ import type { Context } from "./context.ts";
 import { randomToken, sha256 } from "./crypto.ts";
 import { UserError } from "./errors.ts";
 import { CALENDAR_SCOPE, type GoogleProfile } from "./google.ts";
+import { forLog } from "./http.ts";
 import { LinkBroken, calendarName, cleanLink, fetchLink } from "./link.ts";
 import type { Tokens } from "./oauth.ts";
 import { type Source, type SourceKind, type User, getSource, getUser, listSources, updateSource } from "./store.ts";
@@ -219,7 +220,7 @@ async function quietly(task: string, run: () => Promise<unknown>): Promise<boole
     await run();
     return true;
   } catch (error) {
-    console.error(`Could not ${task}:`, error instanceof Error ? error.message : error);
+    console.error(`Could not ${task}:`, forLog(error));
     return false;
   }
 }

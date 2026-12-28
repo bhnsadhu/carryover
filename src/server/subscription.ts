@@ -1,6 +1,7 @@
 import { DAY } from "../engine/time.ts";
 import type { Context } from "./context.ts";
 import { Disconnected } from "./errors.ts";
+import { forLog } from "./http.ts";
 import type { Source, SourcePatch } from "./store.ts";
 
 const RENEW_BEFORE = 4 * DAY;
@@ -33,7 +34,7 @@ export async function ensureSubscription(ctx: Context, source: Source, accessTok
     return { live: true, patch: { subscriptionId: created.id, subscriptionExpiresAt: new Date(created.expiresAt) } };
   } catch (error) {
     if (error instanceof Disconnected) throw error;
-    console.error("Could not set up change notifications, polling instead:", error instanceof Error ? error.message : error);
+    console.error("Could not set up change notifications, polling instead:", forLog(error));
     return { live: expiresAt > now(), patch: {} };
   }
 }

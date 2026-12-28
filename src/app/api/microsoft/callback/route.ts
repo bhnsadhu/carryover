@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { connectMicrosoft } from "../../../../server/accounts.ts";
 import { UserError } from "../../../../server/errors.ts";
+import { forLog } from "../../../../server/http.ts";
 import { syncAfterwards } from "../../../../web/catch-up.ts";
 import { getContext } from "../../../../web/context.ts";
 import { finishHandshake, goTo, goToNotice } from "../../../../web/handshake.ts";
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
     return goTo("/app");
   } catch (error) {
     if (error instanceof UserError && isNotice(error.code)) return goToNotice(error.code);
-    console.error("Microsoft sign-in failed:", error instanceof Error ? error.message : error);
+    console.error("Microsoft sign-in failed:", forLog(error));
     return goToNotice("microsoft_failed");
   }
 }

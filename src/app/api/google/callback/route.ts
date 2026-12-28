@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { signIn } from "../../../../server/accounts.ts";
 import { UserError } from "../../../../server/errors.ts";
+import { forLog } from "../../../../server/http.ts";
 import { catchUpAfterwards } from "../../../../web/catch-up.ts";
 import { getContext } from "../../../../web/context.ts";
 import { beginHandshake, finishHandshake, goTo, goToNotice } from "../../../../web/handshake.ts";
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
     return goTo("/app");
   } catch (error) {
     if (error instanceof UserError && isNotice(error.code)) return goToNotice(error.code);
-    console.error("Google sign-in failed:", error instanceof Error ? error.message : error);
+    console.error("Google sign-in failed:", forLog(error));
     return goToNotice("google_failed");
   }
 }
