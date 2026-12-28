@@ -3,7 +3,7 @@ import { DAY } from "./time.ts";
 import type { GoogleEventBody, Hash, Link, Snapshot, SourceEvent, SyncWindow } from "./types.ts";
 
 /** Raise this when the mapping to Google changes, so existing copies get rewritten once. */
-export const MAPPING_VERSION = 2;
+export const MAPPING_VERSION = 3;
 
 /** From here up, events vanishing together is treated as a possible glitch rather than a clear-out. */
 const SUSPICIOUS_COUNT = 3;

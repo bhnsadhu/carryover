@@ -28,7 +28,7 @@ test("shows the meeting's own link when the school's mail filter covers it up", 
   assert.equal(map({ location: covered }).location, link);
   const { location, description } = map({ location: "Room 4", notes: `Slides: https://example.com/a\nJoin <${covered}>` });
   assert.equal(location, "Room 4");
-  assert.ok(description.startsWith(`Join: ${link}\n\nSlides: https://example.com/a\nJoin  ${link}`));
+  assert.ok(description.startsWith(`Join: ${link}\n\nSlides: https://example.com/a\nJoin ${link}\n`));
 });
 
 test("doesn't repeat a link that the location already shows", () => {
@@ -67,10 +67,37 @@ test("leaves out the guest list and small print that Google puts under its invit
 
 test("keeps text that Google would otherwise swallow as HTML", () => {
   const { description } = map({ notes: "Agenda <https://example.com/a?b=1>\nAsk <Priya> or <priya@example.com>, budget < 5" });
-  assert.match(description, /Agenda {2}https:\/\/example\.com\/a\?b=1/);
+  assert.match(description, /Agenda https:\/\/example\.com\/a\?b=1\n/);
   assert.match(description, /&lt;Priya>/);
   assert.match(description, /\(priya@example\.com\)/);
   assert.match(description, /budget < 5/);
+});
+
+test("shows a link once, though Outlook writes it down twice", () => {
+  const shown = (notes: string) => map({ location: null, notes }).description.split("\n\nCopied from Outlook")[0];
+  const link = "https://zoom.us/j/1?pwd=abc";
+  assert.equal(shown(`${link}<https://urldefense.com/v3/__${link}__;!!DZ3f!kQ-x$>`), link);
+  assert.equal(shown("meet.google.com/abc-defg-hij<https://meet.google.com/abc-defg-hij?hs=224>"), "https://meet.google.com/abc-defg-hij?hs=224");
+  assert.equal(shown("Learn more<https://example.com/more>."), "Learn more https://example.com/more .");
+  assert.equal(shown("a.b<https://example.com/a.b>"), "a.b https://example.com/a.b");
+  assert.equal(shown("(US) +1 555-010-0199<tel:+1-555-010-0199%3B123%23>\nCall<tel:+15550100199>"), "(US) +1 555-010-0199\nCall +15550100199");
+  assert.equal(shown("sam@school.example<mailto:sam@school.example>, Priya<mailto:priya@example.com>"), "sam@school.example, Priya (priya@example.com)");
+});
+
+test("notes that were made to be slow are read as quickly as any", () => {
+  const long = (piece: string) => piece.repeat(Math.ceil(300_000 / piece.length));
+  const nasty = [
+    ...[" ", "a", ".", "\n", "_", "https://", "<https:", "<a@", "<mailto:a", "Guests\n", "https://urldefense.com/v3/__https://zoom.us/j/1__;"].map(long),
+    `${long(" ")}x`,
+    `https://zoom.us/j/1${long(".")}`,
+    `https://${long("a.")}/`,
+    `https://urldefense.com/v3/__https://zoom.us/j/${long("*")}__;AAAA!`,
+    `Guests\n${long("Priya<mailto:priya@example.com>\n")}`,
+  ];
+  const start = performance.now();
+  for (const notes of nasty) map({ location: notes, notes });
+  // All of them take a tenth of a second together. A pattern that reads the same text again and again takes minutes.
+  assert.ok(performance.now() - start < 5_000);
 });
 
 test("stays under Google's description limit", () => {

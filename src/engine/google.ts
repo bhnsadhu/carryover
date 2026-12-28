@@ -61,17 +61,36 @@ function reminders(event: SourceEvent, fallback: number | null): { method: "popu
   return minutes === null ? [] : [{ method: "popup", minutes: Math.min(Math.max(minutes, 0), MAX_REMINDER) }];
 }
 
-/** Google reads descriptions as HTML, so Outlook's `<https://...>` links would vanish as unknown tags. */
+/**
+ * Google reads descriptions as HTML, so Outlook's `<https://...>` links would vanish as unknown tags.
+ *
+ * Anybody can send an invite, so no step here may take long over a text that was made to be slow.
+ */
 function tidy(notes: string): string {
-  return showMeetingLinks(notes.replace(/\r\n?/g, "\n").replace(GOOGLE_ENDING, ""))
-    .replace(/<((?:https?|mailto|tel):[^>\s]+)>/gi, " $1 ")
+  const text = showMeetingLinks(notes.replace(/\r\n?/g, "\n").replace(GOOGLE_ENDING, ""))
+    .replace(WORD_AND_LINK, unfold)
     .replace(/<([^<>\s@]+@[^<>\s]+)>/g, "($1)")
     .replace(/<(?=[a-z/!])/gi, "&lt;")
-    .replace(/_{10,}/g, "---")
-    .replace(/[ \t]+$/gm, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+    .replace(/_{10,}/g, "---");
+  const lines = text.split("\n").map((line) => line.trimEnd());
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
+
+/** `Slides<https://example.com>`, or a word without a link. Taking those as well means that no word is read twice. */
+const WORD_AND_LINK = /([^\s<>()[\]"']*)<(https?|mailto|tel):([^<>\s]+)>|[^\s<>()[\]"']+/gi;
+
+/** Outlook puts the address of a link behind its words. Where the words show it already, once is enough. */
+function unfold(word: string, words: string, scheme: string | undefined, rest: string): string {
+  if (!scheme) return word;
+  const kind = scheme.toLowerCase();
+  if (kind === "tel") return /\d/.test(words) ? words : `${words} ${rest}`.trim();
+  if (kind === "mailto") return words.toLowerCase() === rest.toLowerCase() ? words : words ? `${words} (${rest})` : rest;
+  const address = `${kind}:${rest}`;
+  const isShown = words.includes(".") && bare(address).startsWith(bare(words));
+  return words && !isShown ? `${words} ${address} ` : `${address} `;
+}
+
+const bare = (address: string) => address.replace(/^https?:\/\//i, "").toLowerCase();
 
 const shorten = (notes: string | null) => (notes && notes.length > MAX_NOTES ? `${notes.slice(0, MAX_NOTES).trimEnd()}…` : notes);
 
