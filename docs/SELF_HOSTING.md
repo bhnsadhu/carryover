@@ -25,17 +25,18 @@ People can't do anything without this one. It takes a project at [console.cloud.
 Google only lets you into that console with [2-step verification](https://docs.cloud.google.com/docs/authentication/mfa-requirement) turned on, so do that first. The console also offers a free trial. Skip it: [the trial wants a card](https://docs.cloud.google.com/free/docs/free-cloud-features), and nothing here needs it.
 
 1. Create a project and enable the **Google Calendar API** for it.
-2. Under **Google Auth Platform**, open **Branding**. Fill in a name, a support address, your home page and `APP_URL/privacy`.
-3. Open **Audience**, choose **External** and publish the app. Don't leave it in testing: then only people on a list can sign in, and Google ends their access [after seven days](https://support.google.com/cloud/answer/15549945).
-4. Open **Data access** and add three permissions: `openid`, `https://www.googleapis.com/auth/userinfo.email` and `https://www.googleapis.com/auth/calendar.app.created`.
-5. Open **Clients** and create a **Web application** with the redirect address `APP_URL/api/google/callback`.
-6. Put the two values you get in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then deploy again.
+2. Open **Google Auth Platform**. The first visit is a short form: a name, a support address, **External** as the audience, and a contact address.
+3. Under **Branding**, add your home page, `APP_URL/privacy`, `APP_URL/terms` and your domain. Leave the logo out, because [with one, Google has to review the app](https://support.google.com/cloud/answer/15549049).
+4. Under **Data Access**, add three permissions: `openid`, `https://www.googleapis.com/auth/userinfo.email` and `https://www.googleapis.com/auth/calendar.app.created`.
+5. Under **Audience**, publish the app. Don't leave it in testing: then only people on a list can sign in, and Google ends their access [after seven days](https://support.google.com/cloud/answer/15549945).
+6. Under **Clients**, create a **Web application** with the redirect address `APP_URL/api/google/callback`.
+7. Put the two values you get in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then deploy again. Google shows the secret [only this once](https://support.google.com/cloud/answer/15549257), so copy it before you close the box.
+
+Google counts none of these permissions as sensitive. That is why it asks for no review, and why its [limit of 100 people](https://support.google.com/cloud/answer/7454865) for apps it hasn't reviewed doesn't apply. The console confirms it under **Verification Center**.
 
 The console may offer you the Scaled Tier. Leave it off. The [standard one](https://developers.google.com/workspace/guides/quota-usage-tiers) never costs anything and allows 10,000 requests a minute, far more than 25 people need.
 
-Until Google has checked your branding, its sign-in page shows the domain of your copy instead of the name. The [check](https://support.google.com/cloud/answer/15549049) is free.
-
-While you add the permissions, the console says which ones Google considers sensitive. If the calendar one is among them, people see a warning before they can agree, and only 100 can connect, [until Google has reviewed the app](https://support.google.com/cloud/answer/7454865). That is free too, but takes longer.
+Until Google has checked your branding, its sign-in page shows the domain of your copy instead of the name. The [check](https://support.google.com/cloud/answer/15549049) is free and usually takes a few minutes, but you have to prove that the domain is yours.
 
 ## 3. Microsoft sign-in (optional)
 
