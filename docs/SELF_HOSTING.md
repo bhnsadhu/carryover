@@ -61,7 +61,7 @@ curl -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/sweep"
 
 ## 5. Try it
 
-Open `APP_URL/app`, sign in, and connect a calendar. Then move an event in Outlook and press **Check now**.
+Open `APP_URL/app`, sign in, and connect a calendar. Google's page leaves the box for the calendar empty, so check it there. Then move an event in Outlook and press **Check now**.
 
 To see what a published calendar holds before you connect it, run this. It reads the link the way the sync does, and writes nothing:
 
