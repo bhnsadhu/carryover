@@ -36,7 +36,11 @@ Google counts none of these permissions as sensitive. That is why it asks for no
 
 The console may offer you the Scaled Tier. Leave it off. The [standard one](https://developers.google.com/workspace/guides/quota-usage-tiers) never costs anything and allows 10,000 requests a minute, far more than 25 people need.
 
-Until Google has checked your branding, its sign-in page shows the domain of your copy instead of the name. The [check](https://support.google.com/cloud/answer/15549049) is free and usually takes a few minutes, but you have to prove that the domain is yours.
+Until Google has checked your branding, its sign-in page shows the domain of your copy instead of the name. The [check](https://support.google.com/cloud/answer/15549049) is free:
+
+1. Prove that the domain is yours. Add it in [Search Console](https://search.google.com/search-console/welcome), signed in with the account that owns the project, and put the TXT record you get there in your DNS. Leave the record in place afterwards.
+2. Back under **Branding**, press **Verify branding**. Google allows five minutes for it.
+3. When it has passed, press **Publish branding**. Only then does the name show.
 
 ## 3. Microsoft sign-in (optional)
 
