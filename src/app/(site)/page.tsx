@@ -133,8 +133,9 @@ const QUESTIONS: [question: string, answer: string | { signIn: string; linkOnly:
     "Will I see an event twice?",
     {
       signIn:
-        "If somebody also invited your Gmail address, Google already has that event and Carryover leaves it out. This works with the Microsoft sign-in. A calendar link doesn’t say who was invited, so there you would see both.",
-      linkOnly: "Only if somebody also invited your Gmail address. A calendar link doesn’t say who was invited, so Carryover can’t tell that Google already has that event.",
+        "If somebody also invited your Gmail address, Google already has that event and Carryover leaves it out. This works with the Microsoft sign-in. A calendar link doesn’t say who was invited, so there you would see both. Copies you once made by hand show up twice as well. Delete yours, because these stay up to date.",
+      linkOnly:
+        "Only if it is on your own Google calendar already, because somebody also invited your Gmail address or you copied it by hand. Carryover can’t look there. If you made that copy, delete it, because this one stays up to date.",
     },
   ],
   [
